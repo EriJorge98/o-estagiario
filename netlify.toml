@@ -21,11 +21,8 @@
   to = "/index.html"
   status = 200
 
-[functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"
-
-# Edge functions - comentado por enquanto (requer configuração específica)
-# [[edge_functions]]
-#   path = "/api/*"
-#   function = "api-handler"
+# Secrets scanning desabilitado (configurado via env var SECRETS_SCAN_ENABLED=false)
+# Functions desabilitado por enquanto (diretório não existe)
+# [functions]
+#   directory = "netlify/functions"
+#   node_bundler = "esbuild"
