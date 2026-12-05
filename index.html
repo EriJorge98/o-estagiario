@@ -2038,14 +2038,22 @@
                 console.log('[Auth] State changed:', user ? 'logged in' : 'logged out', user?.uid);
                 if (user) {
                     currentUser = user;
+                    // IMMEDIATE UI update with Firebase Auth data (instant)
+                    currentUserData = {
+                        fullName: user.displayName || 'Utilizador',
+                        email: user.email,
+                        role: 'candidate' // default, will be updated from Firestore
+                    };
+                    updateUIForUser(user);
+
+                    // Then enrich with Firestore data (async, non-blocking)
                     try {
                         await loadUserData(user.uid);
+                        // Re-update UI with enriched data
+                        updateUIForUser(user);
                     } catch (e) {
                         console.error('[Auth] loadUserData error:', e);
-                        currentUserData = { fullName: user.displayName || 'Utilizador', role: 'candidate' };
                     }
-                    console.log('[Auth] currentUserData:', currentUserData);
-                    updateUIForUser(user);
                 } else {
                     currentUser = null;
                     currentUserData = null;
@@ -2064,16 +2072,18 @@
             try {
                 const userDoc = await getDoc(doc(db, 'users', uid));
                 if (userDoc.exists()) {
-                    currentUserData = userDoc.data();
-                    currentUserData.uid = uid;
-                    console.log('[Auth] User data loaded:', currentUserData);
+                    const firestoreData = userDoc.data();
+                    currentUserData = {
+                        ...currentUserData,
+                        ...firestoreData,
+                        uid: uid
+                    };
+                    console.log('[Auth] User data enriched from Firestore:', currentUserData);
                 } else {
-                    console.warn('[Auth] User document not found, using defaults');
-                    currentUserData = { fullName: currentUser?.displayName || 'Utilizador', role: 'candidate' };
+                    console.warn('[Auth] User document not found in Firestore');
                 }
             } catch (e) {
                 console.error('[Auth] loadUserData error:', e);
-                currentUserData = { fullName: currentUser?.displayName || 'Utilizador', role: 'candidate' };
             }
         }
 
