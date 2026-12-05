@@ -2035,9 +2035,16 @@
         function initAuth() {
             const { auth, onAuthStateChanged } = window.firebase;
             onAuthStateChanged(auth, async (user) => {
+                console.log('[Auth] State changed:', user ? 'logged in' : 'logged out', user?.uid);
                 if (user) {
                     currentUser = user;
-                    await loadUserData(user.uid);
+                    try {
+                        await loadUserData(user.uid);
+                    } catch (e) {
+                        console.error('[Auth] loadUserData error:', e);
+                        currentUserData = { fullName: user.displayName || 'Utilizador', role: 'candidate' };
+                    }
+                    console.log('[Auth] currentUserData:', currentUserData);
                     updateUIForUser(user);
                 } else {
                     currentUser = null;
@@ -2054,33 +2061,58 @@
 
         async function loadUserData(uid) {
             const { db, doc, getDoc } = window.firebase;
-            const userDoc = await getDoc(doc(db, 'users', uid));
-            if (userDoc.exists()) {
-                currentUserData = userDoc.data();
-                currentUserData.uid = uid;
+            try {
+                const userDoc = await getDoc(doc(db, 'users', uid));
+                if (userDoc.exists()) {
+                    currentUserData = userDoc.data();
+                    currentUserData.uid = uid;
+                    console.log('[Auth] User data loaded:', currentUserData);
+                } else {
+                    console.warn('[Auth] User document not found, using defaults');
+                    currentUserData = { fullName: currentUser?.displayName || 'Utilizador', role: 'candidate' };
+                }
+            } catch (e) {
+                console.error('[Auth] loadUserData error:', e);
+                currentUserData = { fullName: currentUser?.displayName || 'Utilizador', role: 'candidate' };
             }
         }
 
         function updateUIForUser(user) {
+            console.log('[UI] updateUIForUser called, currentUserData:', currentUserData);
+
             // Hide auth buttons, show user menu
-            document.getElementById('auth-buttons').classList.add('hidden');
-            document.getElementById('user-menu').classList.remove('hidden');
-            document.getElementById('mobile-auth-buttons').classList.add('hidden');
-            document.getElementById('mobile-user-menu').classList.remove('hidden');
+            const authButtons = document.getElementById('auth-buttons');
+            const userMenu = document.getElementById('user-menu');
+            const mobileAuthButtons = document.getElementById('mobile-auth-buttons');
+            const mobileUserMenu = document.getElementById('mobile-user-menu');
+
+            console.log('[UI] Elements found:', { authButtons: !!authButtons, userMenu: !!userMenu, mobileAuthButtons: !!mobileAuthButtons, mobileUserMenu: !!mobileUserMenu });
+
+            if (authButtons) authButtons.classList.add('hidden');
+            if (userMenu) userMenu.classList.remove('hidden');
+            if (mobileAuthButtons) mobileAuthButtons.classList.add('hidden');
+            if (mobileUserMenu) mobileUserMenu.classList.remove('hidden');
 
             // Update user info
             const displayName = currentUserData?.fullName || user.displayName || 'Utilizador';
             const firstLetter = displayName.charAt(0).toUpperCase();
 
-            document.getElementById('user-name').textContent = displayName;
-            document.getElementById('user-avatar').textContent = firstLetter;
-            document.getElementById('mobile-user-name').textContent = displayName;
-            document.getElementById('mobile-user-avatar').textContent = firstLetter;
+            const userNameEl = document.getElementById('user-name');
+            const userAvatarEl = document.getElementById('user-avatar');
+            const mobileUserNameEl = document.getElementById('mobile-user-name');
+            const mobileUserAvatarEl = document.getElementById('mobile-user-avatar');
+
+            if (userNameEl) userNameEl.textContent = displayName;
+            if (userAvatarEl) userAvatarEl.textContent = firstLetter;
+            if (mobileUserNameEl) mobileUserNameEl.textContent = displayName;
+            if (mobileUserAvatarEl) mobileUserAvatarEl.textContent = firstLetter;
 
             // Show admin link if admin
             if (currentUserData?.role === 'admin') {
-                document.getElementById('admin-link').classList.remove('hidden');
-                document.getElementById('mobile-admin-link').classList.remove('hidden');
+                const adminLink = document.getElementById('admin-link');
+                const mobileAdminLink = document.getElementById('mobile-admin-link');
+                if (adminLink) adminLink.classList.remove('hidden');
+                if (mobileAdminLink) mobileAdminLink.classList.remove('hidden');
             }
 
             // Check if should show "Publicar Vaga" - only for companies
