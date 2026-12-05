@@ -12,7 +12,30 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, onSnapshot, deleteDoc, orderBy, limit, serverTimestamp, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        // Configuração Firebase - substitua pelos seus dados
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Disponibilizar globalmente
+        window.firebase = { auth, db, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, sendEmailVerification, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, onSnapshot, deleteDoc, orderBy, limit, serverTimestamp, arrayUnion };
+    </script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -120,7 +143,49 @@
                     </button>
                 </div>
 
-                <!-- Mobile Menu Button -->
+                <!-- Auth Buttons / User Menu -->
+                <div class="hidden md:flex items-center gap-3">
+                    <div id="auth-buttons" class="flex items-center gap-3">
+                        <button onclick="openAuthModal('login')" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition">
+                            <i class="fa-solid fa-sign-in-alt mr-1"></i>Entrar
+                        </button>
+                        <button onclick="openAuthModal('register')" class="bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-md hover:bg-brand-700 transition">
+                            <i class="fa-solid fa-user-plus mr-1.5"></i>Registar
+                        </button>
+                    </div>
+                    <div id="user-menu" class="hidden relative">
+                        <button onclick="toggleUserMenu()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                            <div id="user-avatar" class="w-8 h-8 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-bold text-sm">U</div>
+                            <span id="user-name" class="text-sm font-medium hidden sm:block"></span>
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                        <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-50">
+                            <a href="#" onclick="openProfileModal()" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <i class="fa-solid fa-user text-brand-600"></i> Perfil
+                            </a>
+                            <a href="#" onclick="openMyApplications()" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <i class="fa-solid fa-file-text text-brand-600"></i> Minhas Candidaturas
+                            </a>
+                            <a href="#" onclick="openSavedJobs()" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <i class="fa-solid fa-bookmark text-amber-500"></i> Vagas Guardadas
+                            </a>
+                            <div id="admin-link" class="hidden border-t border-slate-100 pt-1">
+                                <a href="#" onclick="openAdminPanel()" class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                    <i class="fa-solid fa-shield text-red-500"></i> Painel Admin
+                                </a>
+                            </div>
+                            <div class="border-t border-slate-100 pt-1">
+                                <button onclick="signOutUser()" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">
+                                    <i class="fa-solid fa-sign-out-alt"></i> Sair
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="openPublishModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-brand-600/20 hover:shadow-lg transition-all flex items-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-plus-circle text-gold-400"></i>
+                        <span>Publicar Vaga</span>
+                    </button>
+                </div>
                 <div class="flex items-center gap-2 md:hidden">
                     <button onclick="openPublishModal()" class="bg-brand-600 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm">
                         <i class="fa-solid fa-plus mr-1"></i>Vaga
@@ -134,6 +199,47 @@
 
         <!-- Mobile Menu Dropdown -->
         <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-4">
+            <div id="mobile-auth-buttons" class="flex flex-col gap-2">
+                <button onclick="openAuthModal('login')" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-sign-in-alt mr-2"></i>Entrar
+                </button>
+                <button onclick="openAuthModal('register')" class="w-full text-left px-3 py-2 rounded-lg bg-brand-50 text-brand-600 font-semibold">
+                    <i class="fa-solid fa-user-plus mr-2"></i>Registar
+                </button>
+            </div>
+            <div id="mobile-user-menu" class="hidden">
+                <div class="flex items-center gap-3 px-3 py-2 bg-slate-50 rounded-lg mb-3">
+                    <div id="mobile-user-avatar" class="w-10 h-10 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-bold">U</div>
+                    <span id="mobile-user-name" class="font-medium"></span>
+                </div>
+                <button onclick="openProfileModal()" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="fa-solid fa-user text-brand-600"></i> Perfil
+                </button>
+                <button onclick="openMyApplications()" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="fa-solid fa-file-text text-brand-600"></i> Minhas Candidaturas
+                </button>
+                <button onclick="openSavedJobs()" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="fa-solid fa-bookmark text-amber-500"></i> Vagas Guardadas
+                </button>
+                <div id="mobile-admin-link" class="hidden border-t border-slate-100 pt-2 mt-2">
+                    <button onclick="openAdminPanel()" class="w-full text-left px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 flex items-center gap-2">
+                        <i class="fa-solid fa-shield text-red-500"></i> Painel Admin
+                    </button>
+                </div>
+                <button onclick="signOutUser()" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="fa-solid fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+            <nav class="flex flex-col space-y-2 text-sm font-medium text-slate-700">
+                <a href="#vagas" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-slate-50">Explorar Vagas</a>
+                <a href="#empresas" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-slate-50">Empresas Parceiras</a>
+                <a href="#dicas" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-slate-50">Dicas de Carreira</a>
+            </nav>
+            <button onclick="toggleMobileMenu(); openPublishModal();" class="w-full bg-brand-600 text-white text-sm font-semibold py-3 rounded-xl shadow-md flex items-center justify-center gap-2">
+                <i class="fa-solid fa-plus-circle"></i>
+                <span>Publicar Vaga Grátis</span>
+            </button>
+        </div>
             <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 text-xs font-semibold">
                 <button id="mobile-role-candidate" onclick="switchRole('candidate')" class="py-2 rounded-lg bg-white text-brand-600 shadow-sm">
                     Sou Candidato
@@ -544,6 +650,226 @@
             </div>
         </div>
     </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE AUTENTICAÇÃO (LOGIN/REGISTO)                                -->
+    <!-- ===================================================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card">
+                <button onclick="closeAuthModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="p-6 sm:p-8">
+                    <div id="auth-tabs" class="flex mb-6 border-b border-slate-200">
+                        <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 py-2 text-center text-sm font-semibold text-brand-600 border-b-2 border-brand-600">Entrar</button>
+                        <button onclick="switchAuthTab('register')" id="tab-register" class="flex-1 py-2 text-center text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-200">Registar</button>
+                    </div>
+                    <!-- Login Form -->
+                    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail *</label>
+                            <input type="email" id="login-email" required placeholder="seu@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Palavra-passe *</label>
+                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="login-remember" class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="text-xs font-medium text-slate-700">Lembrar-me</span>
+                        </label>
+                        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 transition">
+                            Entrar
+                        </button>
+                        <p class="text-center text-xs text-slate-500">
+                            <a href="#" onclick="showForgotPassword()" class="text-brand-600 hover:underline">Esqueceu a palavra-passe?</a>
+                        </p>
+                    </form>
+                    <!-- Register Form -->
+                    <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome *</label>
+                                <input type="text" id="reg-name" required placeholder="João" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Apelido *</label>
+                                <input type="text" id="reg-surname" required placeholder="Silva" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail *</label>
+                            <input type="email" id="reg-email" required placeholder="joao@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Palavra-passe *</label>
+                            <input type="password" id="reg-password" required placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirmar palavra-passe *</label>
+                            <input type="password" id="reg-confirm" required placeholder="Confirme a palavra-passe" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de conta *</label>
+                            <select id="reg-role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-brand-600 focus:outline-none">
+                                <option value="candidate">Sou Candidato (procurar estágio)</option>
+                                <option value="company">Sou Empresa (publicar vagas)</option>
+                            </select>
+                        </div>
+                        <label class="flex items-start gap-2 cursor-pointer">
+                            <input type="checkbox" id="reg-terms" required class="mt-0.5 w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="text-xs text-slate-600">Aceito os <a href="#" class="text-brand-600 hover:underline">Termos de Uso</a> e <a href="#" class="text-brand-600 hover:underline">Política de Privacidade</a></span>
+                        </label>
+                        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 transition">
+                            Criar Conta
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE PERFIL DO UTILIZADOR                                        -->
+    <!-- ===================================================================== -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card">
+                <button onclick="closeProfileModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="p-6 sm:p-8">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div id="profile-avatar-large" class="w-20 h-20 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-2xl font-bold">U</div>
+                        <div>
+                            <h3 id="profile-name" class="text-xl font-bold text-slate-900">Nome Utilizador</h3>
+                            <p id="profile-email" class="text-sm text-slate-500">email@exemplo.com</p>
+                            <span id="profile-role-badge" class="inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-bold bg-brand-50 text-brand-700">Candidato</span>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="p-3 rounded-xl bg-slate-50">
+                            <p class="text-xs font-semibold text-slate-700">As minhas estatísticas</p>
+                            <div class="flex gap-4 mt-2 text-sm">
+                                <span class="font-semibold text-brand-600" id="stat-applications">0</span> candidaturas
+                                <span class="font-semibold text-amber-600" id="stat-saved">0</span> guardadas
+                            </div>
+                        </div>
+                        <button onclick="openEditProfile()" class="w-full py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">
+                            <i class="fa-solid fa-pen mr-1.5"></i> Editar Perfil
+                        </button>
+                        <button onclick="changePassword()" class="w-full py-2 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                            <i class="fa-solid fa-lock mr-1.5"></i> Alterar Palavra-passe
+                        </button>
+                        <div class="pt-4 border-t border-slate-100">
+                            <button onclick="signOutUser()" class="w-full py-2 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 transition">
+                                <i class="fa-solid fa-sign-out-alt mr-1.5"></i> Sair
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PAINEL ADMIN                                                         -->
+    <!-- ===================================================================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card max-h-[90vh] flex flex-col">
+                <div class="bg-gradient-to-r from-red-600 to-red-700 text-white p-6 sm:p-8 border-b border-red-500/30 flex justify-between items-center">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-red-500 text-white text-xs font-extrabold mb-2">ADMINISTRADOR</span>
+                        <h2 class="text-2xl font-extrabold">Painel de Administração</h2>
+                    </div>
+                    <button onclick="closeAdminModal()" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <div class="p-6 sm:p-8 overflow-y-auto flex-1">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-red-50 p-4 rounded-2xl border border-red-100">
+                            <p class="text-xs font-semibold text-red-700">Total Vagas</p>
+                            <p class="text-3xl font-bold text-red-900" id="admin-total-jobs">0</p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-2xl border border-yellow-100">
+                            <p class="text-xs font-semibold text-yellow-700">Pendentes Aprovação</p>
+                            <p class="text-3xl font-bold text-yellow-900" id="admin-pending-jobs">0</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-2xl border border-green-100">
+                            <p class="text-xs font-semibold text-green-700">Total Utilizadores</p>
+                            <p class="text-3xl font-bold text-green-900" id="admin-total-users">0</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-red-600"></i> Vagas Pendentes
+                        </h3>
+                        <div id="admin-pending-list" class="space-y-3 max-h-96 overflow-y-auto">
+                            <div class="text-center py-8 text-slate-500">
+                                <i class="fa-solid fa-spinner fa-spin text-brand-600 text-2xl mb-2"></i>
+                                <p>A carregar vagas...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE EDIÇÃO DE PERFIL                                            -->
+    <!-- ===================================================================== -->
+    <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card">
+                <button onclick="closeEditProfileModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="p-6 sm:p-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6">Editar Perfil</h3>
+                    <form id="edit-profile-form" onsubmit="saveEditProfile(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome</label>
+                                <input type="text" id="edit-name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Apelido</label>
+                                <input type="text" id="edit-surname" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone/WhatsApp</label>
+                            <input type="tel" id="edit-phone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Instituição / Curso</label>
+                            <input type="text" id="edit-institution" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">LinkedIn / Portfólio</label>
+                            <input type="url" id="edit-linkedin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Bio / Sobre mim</label>
+                            <textarea id="edit-bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none"></textarea>
+                        </div>
+                        <div class="flex gap-3 pt-2">
+                            <button type="button" onclick="closeEditProfileModal()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 transition">
+                                Guardar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- 4. MODAL DE DETALHES DA VAGA E CANDIDATURA RÁPIDA                     -->
@@ -1055,8 +1381,8 @@
         let currentViewTab = 'all'; // 'all' or 'saved'
         let currentModality = 'Todas';
 
-        // Initialize State from LocalStorage
-        function initApp() {
+        // Initialize State from LocalStorage & Firestore
+        async function initApp() {
             try {
                 const storedJobs = localStorage.getItem('o_estagiario_ao_jobs');
                 const storedSaved = localStorage.getItem('o_estagiario_ao_saved');
@@ -1069,6 +1395,28 @@
                 console.warn('LocalStorage indisponível, usando memória local.', e);
                 jobs = [...initialJobs];
             }
+
+            // Load jobs from Firestore if available
+            if (window.firebase?.db) {
+                try {
+                    const { db, collection, query, where, getDocs, orderBy } = window.firebase;
+                    const jobsQuery = query(
+                        collection(window.firebase.db, 'jobs'),
+                        where('status', '==', 'approved'),
+                        orderBy('timestamp', 'desc')
+                    );
+                    const snapshot = await getDocs(jobsQuery);
+                    const firestoreJobs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                    // Merge with local jobs, avoiding duplicates
+                    const existingIds = new Set(jobs.map(j => j.id));
+                    const newJobs = firestoreJobs.filter(j => !existingIds.has(j.id));
+                    jobs = [...newJobs, ...jobs];
+                } catch (e) {
+                    console.warn('Erro ao carregar do Firestore:', e);
+                }
+            }
+
             applyFilters();
         }
 
@@ -1423,23 +1771,89 @@
             }
         }
 
-        function submitApplication(event) {
+        async function submitApplication(event) {
             event.preventDefault();
             if (!currentModalJobId) return;
 
-            const name = document.getElementById('app-name').value.trim();
-            if (!appliedJobIds.includes(currentModalJobId)) {
-                appliedJobIds.push(currentModalJobId);
-                saveStateToStorage();
+            // Check if user is logged in
+            if (!currentUser) {
+                showToast('Precisa de estar logado para candidatar-se', 'error');
+                closeJobModal();
+                openAuthModal('login');
+                return;
             }
 
-            document.getElementById('quick-apply-form').classList.add('hidden');
-            document.getElementById('already-applied-box').classList.remove('hidden');
+            // Only candidates can apply
+            if (currentUserData?.role !== 'candidate') {
+                showToast('Apenas candidatos podem candidatar-se a vagas', 'error');
+                return;
+            }
 
-            applyFilters();
+            // Validate form
+            const name = document.getElementById('app-name').value.trim();
+            const phone = document.getElementById('app-phone').value.trim();
+            const email = document.getElementById('app-email').value.trim();
+            const institution = document.getElementById('app-institution').value.trim();
+            const message = document.getElementById('app-message').value.trim();
+
+            if (!name || !phone || !email || !institution || !message) {
+                showToast('Por favor preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+
+            const { db, collection, addDoc, doc, getDoc, updateDoc, arrayUnion } = window.firebase;
+
+            try {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'A enviar...';
+
+                const application = {
+                    jobId: currentModalJobId,
+                    candidateId: currentUser.uid,
+                    candidateName: currentUserData?.fullName || currentUser?.displayName,
+                    candidateEmail: currentUser?.email,
+                    candidatePhone: document.getElementById('app-phone').value,
+                    institution: document.getElementById('app-institution').value,
+                    linkedin: document.getElementById('app-link').value,
+                    message: document.getElementById('app-message').value,
+                    status: 'pending',
+                    appliedAt: window.firebase.serverTimestamp()
+                };
+
+                await addDoc(collection(window.firebase.db, 'applications'), application);
+
+                // Update local state
+                if (!appliedJobIds.includes(currentModalJobId)) {
+                    appliedJobIds.push(currentModalJobId);
+                    saveStateToStorage();
+                }
+
+                // Update user's applications array in Firestore
+                await updateDoc(doc(window.firebase.db, 'users', currentUser.uid), {
+                    applications: arrayUnion(currentModalJobId)
+                });
+
+                document.getElementById('quick-apply-form').classList.add('hidden');
+                document.getElementById('already-applied-box').classList.remove('hidden');
+
+                showToast('Candidatura enviada com sucesso!', 'success');
+                applyFilters();
+            } catch (error) {
+                showToast('Erro ao candidatar: ' + error.message, 'error');
+            }
         }
         // 6. PUBLISH NEW JOB MODAL (OPEN TO COMMUNITY IN ANGOLA)
         function openPublishModal() {
+            if (!currentUser) {
+                showToast('Precisa de estar logado para publicar vagas', 'error');
+                openAuthModal('login');
+                return;
+            }
+            if (currentUserData?.role !== 'company' && currentUserData?.role !== 'admin') {
+                showToast('Apenas empresas podem publicar vagas', 'error');
+                return;
+            }
             document.getElementById('publish-job-form').reset();
             document.getElementById('publish-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
@@ -1450,8 +1864,22 @@
             document.body.style.overflow = '';
         }
 
-        function handlePublishJob(event) {
+        async function handlePublishJob(event) {
             event.preventDefault();
+
+            // Check if user is logged in
+            if (!currentUser) {
+                showToast('Precisa de estar logado para publicar vagas', 'error');
+                closePublishModal();
+                openAuthModal('login');
+                return;
+            }
+
+            // Only companies and admins can publish
+            if (currentUserData?.role !== 'company' && currentUserData?.role !== 'admin') {
+                showToast('Apenas empresas podem publicar vagas', 'error');
+                return;
+            }
 
             const title = document.getElementById('pub-title').value.trim();
             const company = document.getElementById('pub-company').value.trim();
@@ -1463,8 +1891,12 @@
             const isPaid = document.getElementById('pub-is-paid').checked;
             const desc = document.getElementById('pub-desc').value.trim();
 
+            if (!title || !company || !location || !stipend || !contact || !desc) {
+                showToast('Por favor preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+
             const newJob = {
-                id: 'job-ao-' + Date.now(),
                 title,
                 company,
                 location,
@@ -1473,9 +1905,15 @@
                 stipend,
                 stipendValue: extractNumericKz(stipend, 0),
                 isPaid,
+                contact,
+                description: desc,
+                status: 'pending', // Requires admin approval
                 postedAt: 'Agora mesmo',
                 timestamp: Date.now(),
                 description: desc,
+                authorId: currentUser.uid,
+                authorName: currentUserData?.fullName || currentUser?.displayName,
+                authorEmail: currentUser?.email,
                 responsibilities: [
                     'Colaborar diretamente com a equipa na execução de tarefas da área.',
                     'Participar no acompanhamento semanal com o orientador de estágio.'
@@ -1484,21 +1922,31 @@
                     'Estudante ou recém-formado em Angola com interesse na área.',
                     `Bolsa / Condições: ${stipend}.`,
                     `Contacto direto de recrutamento: ${contact}.`
-                ]
+                ],
+                createdAt: window.firebase.serverTimestamp()
             };
 
-            // Add to top of list
-            jobs.unshift(newJob);
-            saveStateToStorage();
+            const { db, collection, addDoc } = window.firebase;
 
-            // Reset filters so user sees their newly published job immediately
-            currentViewTab = 'all';
-            updateTabUI();
-            applyFilters();
-            closePublishModal();
+            try {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'A publicar...';
 
-            document.getElementById('vagas').scrollIntoView({ behavior: 'smooth' });
-            showToast(`Vaga "${title}" publicada com sucesso em Angola!`, 'success');
+                const docRef = await addDoc(collection(window.firebase.db, 'jobs'), newJob);
+
+                // Add to local state for immediate display (with pending status)
+                const jobWithId = { ...newJob, id: docRef.id };
+                jobs.unshift(jobWithId);
+                applyFilters();
+
+                closePublishModal();
+                document.getElementById('publish-job-form').reset();
+                showToast('Vaga submetida para aprovação! Será visível após revisão.', 'success');
+                document.getElementById('vagas').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                showToast('Erro ao publicar: ' + error.message, 'error');
+            }
         }
 
         // 7. ROLE SWITCHER & MOBILE MENU
@@ -1586,11 +2034,490 @@
                 closeJobModal();
                 closePublishModal();
                 closeTipModal();
+                closeAuthModal();
+                closeProfileModal();
+                closeAdminModal();
+                closeEditProfileModal();
             }
         });
 
-        // Boot App
-        window.addEventListener('DOMContentLoaded', initApp);
+        // =====================================================================
+        // AUTHENTICATION SYSTEM
+        // =====================================================================
+
+        // Global user state
+        let currentUser = null;
+        let currentUserData = null;
+
+        // Initialize Firebase Auth
+        function initAuth() {
+            const { auth, onAuthStateChanged } = window.firebase;
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    await loadUserData(user.uid);
+                    updateUIForUser(user);
+                } else {
+                    currentUser = null;
+                    currentUserData = null;
+                    updateUIForGuest();
+                }
+                // Still initialize app
+                if (!window.appInitialized) {
+                    initApp();
+                    window.appInitialized = true;
+                }
+            });
+        }
+
+        async function loadUserData(uid) {
+            const { db, doc, getDoc } = window.firebase;
+            const userDoc = await getDoc(doc(db, 'users', uid));
+            if (userDoc.exists()) {
+                currentUserData = userDoc.data();
+                currentUserData.uid = uid;
+            }
+        }
+
+        function updateUIForUser(user) {
+            // Hide auth buttons, show user menu
+            document.getElementById('auth-buttons').classList.add('hidden');
+            document.getElementById('user-menu').classList.remove('hidden');
+            document.getElementById('mobile-auth-buttons').classList.add('hidden');
+            document.getElementById('mobile-user-menu').classList.remove('hidden');
+
+            // Update user info
+            const displayName = currentUserData?.fullName || user.displayName || 'Utilizador';
+            const firstLetter = displayName.charAt(0).toUpperCase();
+
+            document.getElementById('user-name').textContent = displayName;
+            document.getElementById('user-avatar').textContent = firstLetter;
+            document.getElementById('mobile-user-name').textContent = displayName;
+            document.getElementById('mobile-user-avatar').textContent = firstLetter;
+
+            // Show admin link if admin
+            if (currentUserData?.role === 'admin') {
+                document.getElementById('admin-link').classList.remove('hidden');
+                document.getElementById('mobile-admin-link').classList.remove('hidden');
+            }
+
+            // Check if should show "Publicar Vaga" - only for companies
+            const publishBtn = document.querySelector('[onclick="openPublishModal()"]');
+            if (publishBtn) {
+                if (currentUserData?.role === 'company' || currentUserData?.role === 'admin') {
+                    publishBtn.style.display = 'flex';
+                } else {
+                    publishBtn.style.display = 'none';
+                }
+            }
+        }
+
+        function updateUIForGuest() {
+            document.getElementById('auth-buttons').classList.remove('hidden');
+            document.getElementById('user-menu').classList.add('hidden');
+            document.getElementById('mobile-auth-buttons').classList.remove('hidden');
+            document.getElementById('mobile-user-menu').classList.add('hidden');
+            document.getElementById('admin-link').classList.add('hidden');
+            document.getElementById('mobile-admin-link').classList.add('hidden');
+
+            // Show publish button for guests (they'll be prompted to login)
+            const publishBtn = document.querySelector('[onclick="openPublishModal()"]');
+            if (publishBtn) publishBtn.style.display = 'flex';
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Auth Modal Functions
+        function openAuthModal(tab = 'login') {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            switchAuthTab(tab);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            document.getElementById('login-form').reset();
+            document.getElementById('register-form').reset();
+        }
+
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('tab-login');
+            const registerTab = document.getElementById('tab-register');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+
+            if (tab === 'login') {
+                loginTab.className = 'flex-1 py-2 text-center text-sm font-semibold text-brand-600 border-b-2 border-brand-600';
+                registerTab.className = 'flex-1 py-2 text-center text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-200';
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            } else {
+                registerTab.className = 'flex-1 py-2 text-center text-sm font-semibold text-brand-600 border-b-2 border-brand-600';
+                loginTab.className = 'flex-1 py-2 text-center text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-200';
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        // Handle Login
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const remember = document.getElementById('login-remember').checked;
+
+            const { auth, signInWithEmailAndPassword } = window.firebase;
+
+            try {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'A entrar...';
+
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast('Login realizado com sucesso!', 'success');
+                closeAuthModal();
+            } catch (error) {
+                showToast(getAuthErrorMessage(error.code), 'error');
+            } finally {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = false;
+                btn.textContent = 'Entrar';
+            }
+        }
+
+        // Handle Register
+        async function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const surname = document.getElementById('reg-surname').value.trim();
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            const role = document.getElementById('reg-role').value;
+
+            if (password !== confirm) {
+                showToast('As palavras-passe não coincidem', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showToast('A palavra-passe deve ter pelo menos 6 caracteres', 'error');
+                return;
+            }
+
+            const { auth, createUserWithEmailAndPassword, updateProfile } = window.firebase;
+            const { db, doc, setDoc } = window.firebase;
+
+            try {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'A criar conta...';
+
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // Update profile with name
+                const fullName = `${name} ${surname}`;
+                await updateProfile(user, { displayName: fullName });
+
+                // Save user data to Firestore
+                await setDoc(doc(window.firebase.db, 'users', user.uid), {
+                    uid: user.uid,
+                    email: user.email,
+                    fullName: fullName,
+                    firstName: name,
+                    lastName: surname,
+                    role: role,
+                    createdAt: window.firebase.serverTimestamp(),
+                    savedJobs: [],
+                    applications: []
+                });
+
+                showToast('Conta criada com sucesso! Verifique o seu e-mail.', 'success');
+                closeAuthModal();
+            } catch (error) {
+                showToast(getAuthErrorMessage(error.code), 'error');
+            } finally {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = false;
+                btn.textContent = 'Criar Conta';
+            }
+        }
+
+        // Sign Out
+        async function signOutUser() {
+            const { auth, signOut } = window.firebase;
+            try {
+                await signOut(auth);
+                showToast('Sessão terminada com sucesso', 'success');
+            } catch (error) {
+                showToast('Erro ao sair: ' + error.message, 'error');
+            }
+            closeUserMenu();
+        }
+
+        function closeUserMenu() {
+            document.getElementById('user-dropdown').classList.add('hidden');
+        }
+
+        function getAuthErrorMessage(code) {
+            const messages = {
+                'auth/email-already-in-use': 'Este e-mail já está registado',
+                'auth/invalid-email': 'E-mail inválido',
+                'auth/weak-password': 'Palavra-passe muito fraca (mín. 6 caracteres)',
+                'auth/user-not-found': 'Utilizador não encontrado',
+                'auth/wrong-password': 'Palavra-passe incorreta',
+                'auth/too-many-requests': 'Muitas tentativas. Tente mais tarde',
+                'auth/network-request-failed': 'Erro de ligação. Verifique a internet',
+                'auth/user-disabled': 'Esta conta foi desativada'
+            };
+            return messages[code] || 'Erro: ' + code;
+        }
+
+        // =====================================================================
+        // PROFILE MODAL
+        // =====================================================================
+
+        function openProfileModal() {
+            if (!currentUser) {
+                openAuthModal('login');
+                return;
+            }
+            closeUserMenu();
+
+            const { db, doc, getDoc } = window.firebase;
+
+            document.getElementById('profile-name').textContent = currentUserData?.fullName || currentUser?.displayName || 'Utilizador';
+            document.getElementById('profile-email').textContent = currentUser?.email;
+            document.getElementById('profile-avatar-large').textContent = (currentUserData?.fullName || currentUser?.displayName || 'U').charAt(0).toUpperCase();
+            document.getElementById('profile-role-badge').textContent = getRoleLabel(currentUserData?.role);
+            document.getElementById('profile-role-badge').className = getRoleBadgeClass(currentUserData?.role);
+
+            // Load stats
+            document.getElementById('stat-applications').textContent = currentUserData?.applications?.length || 0;
+            document.getElementById('stat-saved').textContent = currentUserData?.savedJobs?.length || 0;
+
+            document.getElementById('profile-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function getRoleLabel(role) {
+            const labels = { candidate: 'Candidato', company: 'Empresa', admin: 'Administrador' };
+            return labels[role] || 'Utilizador';
+        }
+
+        function getRoleBadgeClass(role) {
+            const classes = {
+                candidate: 'bg-brand-50 text-brand-700',
+                company: 'bg-emerald-50 text-emerald-700',
+                admin: 'bg-red-50 text-red-700'
+            };
+            return 'inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-bold ' + (classes[role] || 'bg-slate-100 text-slate-700');
+        }
+
+        function openEditProfile() {
+            closeProfileModal();
+            document.getElementById('edit-name').value = currentUserData?.firstName || '';
+            document.getElementById('edit-surname').value = currentUserData?.lastName || '';
+            document.getElementById('edit-phone').value = currentUserData?.phone || '';
+            document.getElementById('edit-institution').value = currentUserData?.institution || '';
+            document.getElementById('edit-linkedin').value = currentUserData?.linkedin || '';
+            document.getElementById('edit-bio').value = currentUserData?.bio || '';
+            document.getElementById('edit-profile-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('edit-profile-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        async function saveEditProfile(event) {
+            event.preventDefault();
+            const { db, doc, updateDoc } = window.firebase;
+
+            const updates = {
+                firstName: document.getElementById('edit-name').value,
+                lastName: document.getElementById('edit-surname').value,
+                phone: document.getElementById('edit-phone').value,
+                institution: document.getElementById('edit-institution').value,
+                linkedin: document.getElementById('edit-linkedin').value,
+                bio: document.getElementById('edit-bio').value,
+                updatedAt: window.firebase.serverTimestamp()
+            };
+
+            try {
+                await updateDoc(doc(window.firebase.db, 'users', currentUser.uid), updates);
+                currentUserData = { ...currentUserData, ...updates, fullName: `${updates.firstName} ${updates.lastName}` };
+                showToast('Perfil atualizado com sucesso!', 'success');
+                closeEditProfileModal();
+                openProfileModal();
+            } catch (error) {
+                showToast('Erro ao atualizar: ' + error.message, 'error');
+            }
+        }
+
+        function changePassword() {
+            // For now, redirect to Firebase password reset
+            const { auth, sendPasswordResetEmail } = window.firebase;
+            sendPasswordResetEmail(auth, currentUser.email)
+                .then(() => showToast('E-mail de redefinição enviado!', 'success'))
+                .catch(() => showToast('Erro ao enviar e-mail', 'error'));
+        }
+
+        // =====================================================================
+        // ADMIN PANEL
+        // =====================================================================
+
+        function openAdminPanel() {
+            if (currentUserData?.role !== 'admin') {
+                showToast('Acesso negado: apenas administradores', 'error');
+                return;
+            }
+            closeUserMenu();
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            loadAdminData();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        async function loadAdminData() {
+            const { db, collection, query, where, getDocs, orderBy } = window.firebase;
+
+            // Show loading
+            document.getElementById('admin-pending-list').innerHTML = `
+                <div class="text-center py-8 text-slate-500">
+                    <i class="fa-solid fa-spinner fa-spin text-brand-600 text-2xl mb-2"></i>
+                    <p>A carregar dados...</p>
+                </div>
+            `;
+
+            try {
+                // Load all jobs
+                const jobsSnapshot = await getDocs(collection(window.firebase.db, 'jobs'));
+                const allJobs = jobsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                // Load users
+                const usersSnapshot = await getDocs(collection(window.firebase.db, 'users'));
+                const allUsers = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                // Update stats
+                document.getElementById('admin-total-jobs').textContent = allJobs.length;
+                document.getElementById('admin-pending-jobs').textContent = allJobs.filter(j => j.status === 'pending').length;
+                document.getElementById('admin-total-users').textContent = allUsers.length;
+
+                // Render pending jobs
+                const pendingJobs = allJobs.filter(j => j.status === 'pending' || !j.status);
+                if (pendingJobs.length === 0) {
+                    document.getElementById('admin-pending-list').innerHTML = `
+                        <div class="text-center py-8 text-slate-500">
+                            <i class="fa-solid fa-check-circle text-emerald-500 text-3xl mb-2"></i>
+                            <p>Nenhuma vaga pendente de aprovação</p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('admin-pending-list').innerHTML = pendingJobs.map(job => `
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900">${escapeHTML(job.title)}</h4>
+                                <p class="text-sm text-slate-600">${escapeHTML(job.company)} • ${escapeHTML(job.location)}</p>
+                                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700">Pendente</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="approveJob('${job.id}')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                                    <i class="fa-solid fa-check mr-1.5"></i> Aprovar
+                                </button>
+                                <button onclick="rejectJob('${job.id}')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition">
+                                    <i class="fa-solid fa-times mr-1.5"></i> Rejeitar
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                document.getElementById('admin-pending-list').innerHTML = `
+                    <div class="text-center py-8 text-red-500">
+                        <i class="fa-solid fa-triangle-exclamation text-2xl mb-2"></i>
+                        <p>Erro ao carregar: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function approveJob(jobId) {
+            const { db, doc, updateDoc } = window.firebase;
+            try {
+                await updateDoc(doc(window.firebase.db, 'jobs', jobId), {
+                    status: 'approved',
+                    approvedAt: window.firebase.serverTimestamp(),
+                    approvedBy: currentUser.uid
+                });
+                showToast('Vaga aprovada!', 'success');
+                loadAdminData();
+            } catch (error) {
+                showToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function rejectJob(jobId) {
+            const { db, doc, updateDoc } = window.firebase;
+            try {
+                await updateDoc(doc(window.firebase.db, 'jobs', jobId), {
+                    status: 'rejected',
+                    rejectedAt: window.firebase.serverTimestamp(),
+                    rejectedBy: currentUser.uid
+                });
+                showToast('Vaga rejeitada', 'info');
+                loadAdminData();
+            } catch (error) {
+                showToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // =====================================================================
+        // MY APPLICATIONS / SAVED JOBS
+        // =====================================================================
+
+        function openMyApplications() {
+            if (!currentUser) {
+                openAuthModal('login');
+                return;
+            }
+            closeUserMenu();
+            showToast('Funcionalidade em desenvolvimento', 'info');
+        }
+
+        function openSavedJobs() {
+            if (!currentUser) {
+                openAuthModal('login');
+                return;
+            }
+            closeUserMenu();
+            showToast('Funcionalidade em desenvolvimento', 'info');
+        }
+
+        // Initialize auth on load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.firebase?.auth) {
+                initAuth();
+            } else {
+                // Fallback if Firebase not loaded
+                initApp();
+                window.appInitialized = true;
+            }
+        });
     </script>
 </body>
 </html>
