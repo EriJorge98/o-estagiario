@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O Estagiário Angola | O teu primeiro grande passo começa aqui</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --text-light: #6b7280;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+    header {
+      background: linear-gradient(90deg, var(--primary), #1d4ed8);
+      color: white;
+      padding: 1rem 0;
+      margin-bottom: 2rem;
+    }
+    header h1 { font-size: 1.8rem; }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .input {
+      padding: 0.75rem 1rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    .job-card { border-left: 4px solid var(--primary); }
+    label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const App = () => {
+      const [jobs, setJobs] = useState([]);
+      const [form, setForm] = useState({ title: '', company: '', location: '', description: '' });
+      const [search, setSearch] = useState('');
+
+      useEffect(() => {
+        const saved = localStorage.getItem('o-estagiario-jobs-angola');
+        if (saved) {
+          setJobs(JSON.parse(saved));
+        } else {
+          setJobs([
+            { id: 1, title: 'Estagiário de Desenvolvimento Web', company: 'Tech Solutions Angola', location: 'Luanda', description: 'Desenvolvimento web fullstack com React e Node' },
+            { id: 2, title: 'Estagiário em Marketing Digital', company: 'Agência Viva', location: 'Luanda', description: 'Gestão de redes sociais e campanhas digitais' }
+          ]);
+        }
+      }, []);
+
+      useEffect(() => {
+        localStorage.setItem('o-estagiario-jobs-angola', JSON.stringify(jobs));
+      }, [jobs]);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (form.title && form.company) {
+          setJobs([...jobs, { id: Date.now(), ...form }]);
+          setForm({ title: '', company: '', location: '', description: '' });
+        }
+      };
+
+      const handleDelete = (id) => {
+        setJobs(jobs.filter(j => j.id !== id));
+      };
+
+      const filteredJobs = jobs.filter(j =>
+        j.title.toLowerCase().includes(search.toLowerCase()) ||
+        j.company.toLowerCase().includes(search.toLowerCase())
+      );
+
+      return (
+        <div>
+          <header>
+            <h1>O Estagiário Angola</h1>
+            <p>Oportunidades de estágio em Angola</p>
+          </header>
+
+          <main>
+            <section className="card">
+              <h2>Vagas Disponíveis ({filteredJobs.length})</h2>
+              {filteredJobs.map(job => (
+                <div key={job.id} className="card job-card">
+                  <h3>{job.title} <button onClick={() => handleDelete(job.id)}>×</button></h3>
+                  <p><strong>{job.company}</strong> - {job.location}</p>
+                  <p>{job.description}</p>
+                </div>
+              ))}
+            </section>
+
+            <section className="card">
+              <h2>Publicar Nova Vaga</h2>
+              <form onSubmit={handleSubmit}>
+                <label>Título da vaga</label>
+                <input className="input" required value={form.title}
+                  onChange={e => setForm({...form, title: e.target.value})} />
+
+                <label>Empresa</label>
+                <input className="input" required value={form.company}
+                  onChange={e => setForm({...form, company: e.target.value})} />
+
+                <label>Localização</label>
+                <input className="input" value={form.location}
+                  onChange={e => setForm({...form, location: e.target.value})} />
+
+                <label>Descrição</label>
+                <textarea className="input" rows="3" value={form.description}
+                  onChange={e => setForm({...form, description: e.target.value})} />
+
+                <button type="submit">Publicar Vaga</button>
+              </form>
+            </section>
+          </main>
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
