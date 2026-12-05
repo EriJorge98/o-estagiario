@@ -1,156 +1,262 @@
 <!DOCTYPE html>
 <html lang="pt" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>O Estagiário Angola | O teu primeiro grande passo começa aqui</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <style>
-    :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --success: #10b981;
-      --danger: #ef4444;
-      --card-bg: #ffffff;
-      --text: #1f2937;
-      --text-light: #6b7280;
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      color: var(--text);
-    }
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>O Estagiário Angola | O teu primeiro grande passo começa aqui</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-    header {
-      background: linear-gradient(90deg, var(--primary), #1d4ed8);
-      color: white;
-      padding: 1rem 0;
-      margin-bottom: 2rem;
-    }
-    header h1 { font-size: 1.8rem; }
-
-    .card {
-      background: white;
-      border-radius: 8px;
-      padding: 1.5rem;
-      margin-bottom: 1rem;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    .input {
-      padding: 0.75rem 1rem;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-    }
-    button {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 0.75rem 1.5rem;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    button:hover { background: var(--primary-dark); }
-    .job-card { border-left: 4px solid var(--primary); }
-    label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
-  </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#2563eb',
+                            600: '#1e3a8a',
+                            700: '#172554',
+                            900: '#0f172a',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-card { animation: slideInUp 0.35s ease-out forwards; }
+        .modal-backdrop { background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+    </style>
 </head>
-<body>
-  <div id="root"></div>
-  <script type="text/babel">
-    const { useState, useEffect } = React;
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4"></div>
 
-    const App = () => {
-      const [jobs, setJobs] = useState([]);
-      const [form, setForm] = useState({ title: '', company: '', location: '', description: '' });
-      const [search, setSearch] = useState('');
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-700 to-brand-600 text-gold-400 flex items-center justify-center shadow-md border border-gold-500/30">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900">O <span class="text-brand-600">Estagiário</span></span>
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gold-600">
+                            <span class="inline-block w-2 h-2 rounded-full bg-red-600 ring-1 ring-gold-400"></span>
+                            Angola • 100% Gratuito
+                        </span>
+                    </div>
+                </a>
 
-      useEffect(() => {
-        const saved = localStorage.getItem('o-estagiario-jobs-angola');
-        if (saved) {
-          setJobs(JSON.parse(saved));
-        } else {
-          setJobs([
-            { id: 1, title: 'Estagiário de Desenvolvimento Web', company: 'Tech Solutions Angola', location: 'Luanda', description: 'Desenvolvimento web fullstack com React e Node' },
-            { id: 2, title: 'Estagiário em Marketing Digital', company: 'Agência Viva', location: 'Luanda', description: 'Gestão de redes sociais e campanhas digitais' }
-          ]);
-        }
-      }, []);
+                <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                    <a href="#vagas" class="hover:text-brand-600 transition">Explorar Vagas</a>
+                    <a href="#dicas" class="hover:text-brand-600 transition">Dicas</a>
+                </nav>
 
-      useEffect(() => {
-        localStorage.setItem('o-estagiario-jobs-angola', JSON.stringify(jobs));
-      }, [jobs]);
-
-      const handleSubmit = (e) => {
-        e.preventDefault();
-        if (form.title && form.company) {
-          setJobs([...jobs, { id: Date.now(), ...form }]);
-          setForm({ title: '', company: '', location: '', description: '' });
-        }
-      };
-
-      const handleDelete = (id) => {
-        setJobs(jobs.filter(j => j.id !== id));
-      };
-
-      const filteredJobs = jobs.filter(j =>
-        j.title.toLowerCase().includes(search.toLowerCase()) ||
-        j.company.toLowerCase().includes(search.toLowerCase())
-      );
-
-      return (
-        <div>
-          <header>
-            <h1>O Estagiário Angola</h1>
-            <p>Oportunidades de estágio em Angola</p>
-          </header>
-
-          <main>
-            <section className="card">
-              <h2>Vagas Disponíveis ({filteredJobs.length})</h2>
-              {filteredJobs.map(job => (
-                <div key={job.id} className="card job-card">
-                  <h3>{job.title} <button onClick={() => handleDelete(job.id)}>×</button></h3>
-                  <p><strong>{job.company}</strong> - {job.location}</p>
-                  <p>{job.description}</p>
+                <div class="hidden md:flex items-center gap-4">
+                    <button onclick="openPublishModal()" class="bg-brand-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md hover:scale-105 transition">
+                        <i class="fa-solid fa-plus mr-1.5"></i>Publicar Vaga
+                    </button>
                 </div>
-              ))}
-            </section>
-
-            <section className="card">
-              <h2>Publicar Nova Vaga</h2>
-              <form onSubmit={handleSubmit}>
-                <label>Título da vaga</label>
-                <input className="input" required value={form.title}
-                  onChange={e => setForm({...form, title: e.target.value})} />
-
-                <label>Empresa</label>
-                <input className="input" required value={form.company}
-                  onChange={e => setForm({...form, company: e.target.value})} />
-
-                <label>Localização</label>
-                <input className="input" value={form.location}
-                  onChange={e => setForm({...form, location: e.target.value})} />
-
-                <label>Descrição</label>
-                <textarea className="input" rows="3" value={form.description}
-                  onChange={e => setForm({...form, description: e.target.value})} />
-
-                <button type="submit">Publicar Vaga</button>
-              </form>
-            </section>
-          </main>
+            </div>
         </div>
-      );
-    };
+    </header>
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
+    <!-- Hero -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-slate-50 py-16 border-b border-slate-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-4">
+                O teu primeiro grande passo em Angola <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-gold-600">começa aqui.</span>
+            </h1>
+            <p class="text-lg text-slate-600 mb-8 max-w-2xl mx-auto">
+                A plataforma aberta que liga estudantes angolanos às melhores oportunidades de estágio em todo o país.
+            </p>
+
+            <div class="max-w-2xl mx-auto">
+                <input type="text" id="hero-search" placeholder="Procurar vaga..." class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500" />
+            </div>
+        </div>
+    </section>
+
+    <!-- Jobs Section -->
+    <main id="vagas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h2 class="text-3xl font-bold text-slate-900 mb-6">Oportunidades em Aberto</h2>
+        <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </main>
+
+    <!-- Tips Section -->
+    <section id="dicas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 bg-white">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Guia para Estagiários</span>
+            <h2 class="text-2xl font-bold text-slate-900 mt-3">Dicas para Destacar-se</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <article class="bg-white rounded-2xl p-6 border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Currículo sem Experiência</h3>
+                <p class="text-sm text-slate-600">Destaca projetos académicos, cursos online e competências técnicas para atrair recrutadores.</p>
+            </article>
+            <article class="bg-white rounded-2xl p-6 border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Preparação para Entrevistas</h3>
+                <p class="text-sm text-slate-600">Pesquisa a empresa, prepara respostas para perguntas comuns e demonstra vontade de aprender.</p>
+            </article>
+            <article class="bg-white rounded-2xl p-6 border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Direitos do Estagiário</h3>
+                <p class="text-sm text-slate-600">Conhece os direitos e como negociar bolsa-auxílio e condições justas de trabalho.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-brand-900 text-slate-400 py-8 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-sm">&copy; 2026 O Estagiário Angola. Plataforma de oportunidades de estágio.</p>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center">
+        <div class="bg-white rounded-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-slate-200 flex justify-between items-center">
+                <h3 class="text-xl font-bold">Detalhes da Vaga</h3>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">&times;</button>
+            </div>
+            <div class="p-6">
+                <h4 id="modal-title" class="text-lg font-bold mb-2"></h4>
+                <p id="modal-company" class="text-slate-600 mb-3"></p>
+                <p id="modal-desc" class="text-slate-800 mb-4"></p>
+                <button onclick="applyJob()" class="bg-brand-600 text-white px-4 py-2 rounded-xl text-sm font-semibold">
+                    Candidatar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const initialJobs = [
+            { id: 'job-1', title: 'Estagiário de Desenvolvimento Web', company: 'Tech Solutions Angola', location: 'Luanda', modality: 'Presencial', stipend: '120.000 Kz', description: 'Desenvolvimento web fullstack com React e Node' },
+            { id: 'job-2', title: 'Estagiário em Marketing Digital', company: 'Agência Viva', location: 'Luanda', modality: 'Remoto', stipend: '95.000 Kz', description: 'Gestão de redes sociais e campanhas digitais' }
+        ];
+
+        let jobs = JSON.parse(localStorage.getItem('o-estagiario-jobs-angola')) || [...initialJobs];
+
+        function saveJobs() {
+            localStorage.setItem('o-estagiario-jobs-angola', JSON.stringify(jobs));
+            renderJobs();
+        }
+
+        function renderJobs() {
+            const grid = document.getElementById('jobs-grid');
+            grid.innerHTML = jobs.map(job => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 hover:shadow-lg transition animate-card">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 mb-1">${job.title}</h3>
+                            <p class="text-sm text-slate-600 mb-2"><i class="fa-solid fa-building mr-1.5"></i>${job.company}</p>
+                            <p class="text-xs text-slate-500 mb-3"><i class="fa-solid fa-location-dot mr-1.5"></i>${job.location}</p>
+                        </div>
+                        <button onclick="openModal('${job.id}')" class="bg-brand-50 text-brand-600 px-3 py-1.5 rounded-lg">
+                            Ver Detalhes
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openModal(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+            document.getElementById('modal-title').textContent = job.title;
+            document.getElementById('modal-company').innerHTML = `<i class="fa-solid fa-building mr-1.5"></i>${job.company}`;
+            document.getElementById('modal-desc').textContent = job.description;
+            document.getElementById('modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function applyJob() {
+            showToast('Candidatura enviada com sucesso!');
+            closeModal();
+        }
+
+        function openPublishModal() {
+            const title = prompt('Título da vaga:');
+            const company = prompt('Empresa:');
+            if (title && company) {
+                jobs.unshift({
+                    id: 'job-' + Date.now(),
+                    title,
+                    company,
+                    location: '',
+                    modality: 'Presencial',
+                    stipend: 'A combinar',
+                    description: ''
+                });
+                saveJobs();
+                showToast('Vaga publicada!');
+            }
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white px-4 py-3 rounded-2xl text-sm animate-card';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function syncSearch() {
+            const q = document.getElementById('hero-search').value.toLowerCase();
+            if (!q) { renderJobs(); return; }
+            document.getElementById('jobs-grid').innerHTML = jobs.filter(j =>
+                j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q)
+            ).map(job => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 hover:shadow-lg transition animate-card">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 mb-1">${job.title}</h3>
+                            <p class="text-sm text-slate-600 mb-2"><i class="fa-solid fa-building mr-1.5"></i>${job.company}</p>
+                        </div>
+                        <button onclick="openModal('${job.id}')" class="bg-brand-50 text-brand-600 px-3 py-1.5 rounded-lg">Ver</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderJobs();
+            document.getElementById('hero-search').addEventListener('input', syncSearch);
+        });
+    </script>
 </body>
 </html>
