@@ -25,5 +25,7 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
-[edge_functions]
-  directory = "netlify/edge-functions"
+# Edge functions - comentado por enquanto (requer configuração específica)
+# [[edge_functions]]
+#   path = "/api/*"
+#   function = "api-handler"
