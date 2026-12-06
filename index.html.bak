@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="pt" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Estagiário Angola | O teu primeiro grande passo começa aqui</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, onSnapshot, deleteDoc, orderBy, limit, serverTimestamp, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        // Configuração Firebase - O Estagiário Angola
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJnTvvXUp6Sy89yJdb63aP0_ZCSCuEjm0",
+            authDomain: "o-estagiario-angola.firebaseapp.com",
+            projectId: "o-estagiario-angola",
+            storageBucket: "o-estagiario-angola.firebasestorage.app",
+            messagingSenderId: "170875780707",
+            appId: "1:170875780707:web:163b3d20412a4825e64256"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Disponibilizar globalmente
+        window.firebase = { auth, db, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, sendEmailVerification, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, onSnapshot, deleteDoc, orderBy, limit, serverTimestamp, arrayUnion };
+    </script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#2563eb',
+                            600: '#1e3a8a',
+                            700: '#172554',
+                            900: '#0f172a',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Subtle animations */
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-card {
+            animation: slideInUp 0.35s ease-out forwards;
+        }
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- 1. CABEÇALHO (NAVBAR) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-700 to-brand-600 text-gold-400 flex items-center justify-center shadow-md shadow-brand-900/20 group-hover:scale-105 transition-transform border border-gold-500/30">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900">O <span class="text-brand-600">Estagiário</span></span>
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gold-600">
+                            <span class="inline-block w-2 h-2 rounded-full bg-red-600 ring-1 ring-gold-400"></span>
+                            Angola • 100% Gratuito
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                    <a href="#vagas" class="hover:text-brand-600 transition-colors">Explorar Vagas</a>
+                    <a href="#empresas" class="hover:text-brand-600 transition-colors">Empresas Parceiras</a>
+                    <a href="#dicas" class="hover:text-brand-600 transition-colors">Dicas de Carreira</a>
+                </nav>
+
+                <!-- Profile Switcher & CTA -->
+                <div class="hidden md:flex items-center gap-4">
+                    <!-- Quick Role Toggle -->
+                    <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200 text-xs font-semibold">
+                        <button id="role-candidate" onclick="switchRole('candidate')" class="px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition-all">
+                            <i class="fa-solid fa-user-graduate mr-1.5"></i>Sou Candidato
+                        </button>
+                        <button id="role-company" onclick="switchRole('company')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                            <i class="fa-solid fa-building mr-1.5"></i>Sou Empresa
+                        </button>
+                    </div>
+
+                    <!-- Publish CTA -->
+                    <button onclick="openPublishModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-brand-600/20 hover:shadow-lg transition-all flex items-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-plus-circle text-gold-400"></i>
+                        <span>Publicar Vaga Grátis</span>
+                    </button>
+                </div>
+
+                <!-- Auth Buttons / User Menu -->
+                <div class="hidden md:flex items-center gap-3">
+                    <div id="auth-buttons" class="flex items-center gap-3">
+                        <button onclick="openAuthModal('login')" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition">
+                            <i class="fa-solid fa-sign-in-alt mr-1"></i>Entrar
+                        </button>
+                        <button onclick="openAuthModal('register')" class="bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-md hover:bg-brand-700 transition">
+                            <i class="fa-solid fa-user-plus mr-1.5"></i>Registar
+                        </button>
+                    </div>
+                    <div id="user-menu" class="hidden relative">
+                        <button onclick="toggleUserMenu()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                            <div id="user-avatar" class="w-8 h-8 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-bold text-sm">U</div>
+                            <span id="user-name" class="text-sm font-medium hidden sm:block"></span>
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                        <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-50">
+                            <a href="#" onclick="openProfileModal()" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <i class="fa-solid fa-user text-brand-600"></i> Perfil
+                            </a>
+                            <a href="#" onclick="openMyApplications()" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <i class="fa-solid fa-file-text text-brand-600"></i> Minhas Candidaturas
+                            </a>
+                            <a href="#" onclick="openSavedJobs()" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <i class="fa-solid fa-bookmark text-amber-500"></i> Vagas Guardadas
+                            </a>
+                            <div id="admin-link" class="hidden border-t border-slate-100 pt-1">
+                                <a href="#" onclick="openAdminPanel()" class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                    <i class="fa-solid fa-shield text-red-500"></i> Painel Admin
+                                </a>
+                            </div>
+                            <div class="border-t border-slate-100 pt-1">
+                                <button onclick="signOutUser()" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">
+                                    <i class="fa-solid fa-sign-out-alt"></i> Sair
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="openPublishModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-brand-600/20 hover:shadow-lg transition-all flex items-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-plus-circle text-gold-400"></i>
+                        <span>Publicar Vaga</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2 md:hidden">
+                    <button onclick="openPublishModal()" class="bg-brand-600 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm">
+                        <i class="fa-solid fa-plus mr-1"></i>Vaga
+                    </button>
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-4">
+            <div id="mobile-auth-buttons" class="flex flex-col gap-2">
+                <button onclick="openAuthModal('login')" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-sign-in-alt mr-2"></i>Entrar
+                </button>
+                <button onclick="openAuthModal('register')" class="w-full text-left px-3 py-2 rounded-lg bg-brand-50 text-brand-600 font-semibold">
+                    <i class="fa-solid fa-user-plus mr-2"></i>Registar
+                </button>
+            </div>
+            <div id="mobile-user-menu" class="hidden">
+                <div class="flex items-center gap-3 px-3 py-2 bg-slate-50 rounded-lg mb-3">
+                    <div id="mobile-user-avatar" class="w-10 h-10 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-bold">U</div>
+                    <span id="mobile-user-name" class="font-medium"></span>
+                </div>
+                <button onclick="openProfileModal()" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="fa-solid fa-user text-brand-600"></i> Perfil
+                </button>
+                <button onclick="openMyApplications()" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="fa-solid fa-file-text text-brand-600"></i> Minhas Candidaturas
+                </button>
+                <button onclick="openSavedJobs()" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="fa-solid fa-bookmark text-amber-500"></i> Vagas Guardadas
+                </button>
+                <div id="mobile-admin-link" class="hidden border-t border-slate-100 pt-2 mt-2">
+                    <button onclick="openAdminPanel()" class="w-full text-left px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 flex items-center gap-2">
+                        <i class="fa-solid fa-shield text-red-500"></i> Painel Admin
+                    </button>
+                </div>
+                <button onclick="signOutUser()" class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="fa-solid fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+            <nav class="flex flex-col space-y-2 text-sm font-medium text-slate-700">
+                <a href="#vagas" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-slate-50">Explorar Vagas</a>
+                <a href="#empresas" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-slate-50">Empresas Parceiras</a>
+                <a href="#dicas" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-slate-50">Dicas de Carreira</a>
+            </nav>
+            <button onclick="toggleMobileMenu(); openPublishModal();" class="w-full bg-brand-600 text-white text-sm font-semibold py-3 rounded-xl shadow-md flex items-center justify-center gap-2">
+                <i class="fa-solid fa-plus-circle"></i>
+                <span>Publicar Vaga Grátis</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Role Context Banner (Visible when "Sou Empresa" is active) -->
+    <div id="company-banner" class="hidden bg-gradient-to-r from-brand-900 via-brand-700 to-brand-900 text-white py-3 px-4 border-b border-gold-500/30">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+            <div class="flex items-center gap-2.5 text-center sm:text-left">
+                <span class="bg-gold-500 text-slate-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full">ANGOLA • 100% GRÁTIS</span>
+                <p>Recrute jovens talentos angolanos sem custos ou burocracia. Publique a sua vaga em menos de 1 minuto.</p>
+            </div>
+            <button onclick="openPublishModal()" class="bg-white text-brand-700 hover:bg-gold-50 font-bold text-xs px-4 py-2 rounded-lg shadow transition whitespace-nowrap">
+                Criar Anúncio Agora &rarr;
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. HERO SECTION -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-brand-50/90 via-white to-slate-50 pt-12 pb-16 sm:pt-16 sm:pb-20 border-b border-slate-200/60">
+        <!-- Decorative Background Elements -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-full pointer-events-none opacity-40">
+            <div class="absolute top-10 left-10 w-72 h-72 bg-brand-200 rounded-full mix-blend-multiply filter blur-3xl"></div>
+            <div class="absolute top-20 right-10 w-72 h-72 bg-gold-200 rounded-full mix-blend-multiply filter blur-3xl"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <!-- Open Badge -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-brand-100 shadow-sm text-xs font-semibold text-brand-700 mb-6">
+                <span class="w-2 h-2 rounded-full bg-gold-500 animate-pulse"></span>
+                <span>Angola • 100% Gratuito • Sem taxas ocultas • Vagas verificadas</span>
+            </div>
+
+            <!-- Main Headline -->
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
+                O teu primeiro grande passo em Angola <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-brand-500 to-gold-600">começa aqui.</span>
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+                A plataforma aberta que liga estudantes universitários, técnicos médios e recém-formados às melhores oportunidades de estágio em Luanda, Benguela, Huíla, Huambo, Cabinda e em regime remoto.
+            </p>
+
+            <!-- Integrated Search Bar -->
+            <div class="mt-9 max-w-5xl mx-auto bg-white p-3 rounded-2xl shadow-xl shadow-slate-200/70 border border-slate-200/80">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <!-- Keyword Input -->
+                    <div class="md:col-span-4 relative flex items-center">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5"></i>
+                        <input type="text" id="hero-search-input" onkeyup="syncSearchInputs('hero')" placeholder="Cargo, empresa ou competência..." 
+                               class="w-full pl-10 pr-4 py-3 bg-slate-50 hover:bg-slate-100/70 focus:bg-white rounded-xl text-sm text-slate-800 placeholder-slate-400 border border-transparent focus:border-brand-500 focus:outline-none transition">
+                    </div>
+
+                    <!-- Area Select -->
+                    <div class="md:col-span-3 relative flex items-center">
+                        <i class="fa-solid fa-layer-group text-slate-400 absolute left-3.5"></i>
+                        <select id="hero-area-select" onchange="syncAreaFilter('hero')" 
+                                class="w-full pl-10 pr-8 py-3 bg-slate-50 hover:bg-slate-100/70 focus:bg-white rounded-xl text-sm text-slate-700 border border-transparent focus:border-brand-500 focus:outline-none appearance-none cursor-pointer transition">
+                            <option value="Todas">Todas as Áreas</option>
+                            <option value="Tecnologia & TI">Tecnologia & TI</option>
+                            <option value="Engenharia & Construção">Engenharia & Construção</option>
+                            <option value="Petróleo, Gás & Energia">Petróleo, Gás & Energia</option>
+                            <option value="Banca, Finanças & Contabilidade">Banca, Finanças & Contabilidade</option>
+                            <option value="Administração & Gestão">Administração & Gestão</option>
+                            <option value="Marketing, Comunicação & Design">Marketing, Comunicação & Design</option>
+                            <option value="Saúde & Farmácia">Saúde & Farmácia</option>
+                            <option value="Direito">Direito</option>
+                            <option value="Logística & Transportes">Logística & Transportes</option>
+                            <option value="Educação & Formação">Educação & Formação</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 absolute right-3.5 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Province / City Select -->
+                    <div class="md:col-span-3 relative flex items-center">
+                        <i class="fa-solid fa-location-dot text-slate-400 absolute left-3.5"></i>
+                        <select id="hero-location-select" onchange="syncLocationFilter('hero')" 
+                                class="w-full pl-9 pr-7 py-3 bg-slate-50 hover:bg-slate-100/70 focus:bg-white rounded-xl text-sm text-slate-700 border border-transparent focus:border-brand-500 focus:outline-none appearance-none cursor-pointer transition">
+                            <option value="Todas">Todas as Províncias</option>
+                            <option value="Luanda">Luanda (Geral)</option>
+                            <option value="Talatona">Luanda - Talatona</option>
+                            <option value="Ingombota">Luanda - Ingombota</option>
+                            <option value="Maianga">Luanda - Maianga</option>
+                            <option value="Kilamba">Luanda - Kilamba</option>
+                            <option value="Viana">Luanda - Viana</option>
+                            <option value="Benguela">Benguela (Lobito / Benguela)</option>
+                            <option value="Huíla">Huíla (Lubango)</option>
+                            <option value="Huambo">Huambo</option>
+                            <option value="Cabinda">Cabinda</option>
+                            <option value="Namibe">Namibe (Moçâmedes)</option>
+                            <option value="Kwanza Sul">Kwanza Sul (Sumbe)</option>
+                            <option value="Malanje">Malanje</option>
+                            <option value="Remoto">Remoto (Todo o País)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 absolute right-3 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Search Button -->
+                    <div class="md:col-span-2">
+                        <a href="#vagas" onclick="applyFilters()" class="w-full h-full py-3 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-brand-600/20 flex items-center justify-center gap-2 transition active:scale-95">
+                            <span>Procurar</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Search Tags -->
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
+                <span class="text-slate-500 font-medium mr-1">Buscas populares:</span>
+                <button onclick="quickTagLocation('Luanda')" class="px-3 py-1.5 rounded-full bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 hover:border-brand-200 font-medium transition shadow-2xs">
+                    Luanda
+                </button>
+                <button onclick="quickTagSearch('Contabilidade')" class="px-3 py-1.5 rounded-full bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 hover:border-brand-200 font-medium transition shadow-2xs">
+                    Contabilidade & Finanças
+                </button>
+                <button onclick="quickTagSearch('Engenharia')" class="px-3 py-1.5 rounded-full bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 hover:border-brand-200 font-medium transition shadow-2xs">
+                    Engenharia & TI
+                </button>
+                <button onclick="quickTagModality('Remoto')" class="px-3 py-1.5 rounded-full bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 hover:border-brand-200 font-medium transition shadow-2xs">
+                    <i class="fa-solid fa-laptop-house text-brand-500 mr-1"></i>Remoto Angola
+                </button>
+                <button onclick="quickTagPaid()" class="px-3 py-1.5 rounded-full bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-300 font-semibold transition shadow-2xs">
+                    <i class="fa-solid fa-coins mr-1"></i>Com Bolsa em Kz
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. PAINEL DE VAGAS (GRID PRINCIPAL + FILTROS LATERAIS) -->
+    <main id="vagas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <!-- Section Header & Tabs -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Oportunidades em Aberto</h2>
+                <p class="text-sm text-slate-500 mt-1">Explore vagas atualizadas diariamente pela comunidade e empresas parceiras.</p>
+            </div>
+
+            <!-- View Tabs (All vs Saved) -->
+            <div class="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-2xs self-start sm:self-auto">
+                <button id="tab-all" onclick="setViewTab('all')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white transition">
+                    Todas as Vagas (<span id="count-all">0</span>)
+                </button>
+                <button id="tab-saved" onclick="setViewTab('saved')" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-bookmark text-amber-500"></i>
+                    <span>Guardadas (<span id="count-saved">0</span>)</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- SIDEBAR FILTERS -->
+            <aside class="lg:col-span-3 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm lg:sticky lg:top-24">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-brand-600"></i>
+                        <span>Filtros</span>
+                    </h3>
+                    <button onclick="resetAllFilters()" class="text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline">
+                        Limpar tudo
+                    </button>
+                </div>
+
+                <div class="space-y-6 mt-5">
+                    <!-- Text Filter -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Palavra-chave</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-search text-slate-400 text-xs absolute left-3.5 top-3.5"></i>
+                            <input type="text" id="sidebar-search-input" onkeyup="syncSearchInputs('sidebar')" placeholder="Ex: Talatona, Banca, TI..." 
+                                   class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-brand-500 focus:outline-none transition">
+                        </div>
+                    </div>
+
+                    <!-- Province / City Filter -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Província / Cidade</label>
+                        <select id="sidebar-location-select" onchange="syncLocationFilter('sidebar')" 
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:bg-white focus:border-brand-500 focus:outline-none cursor-pointer">
+                            <option value="Todas">Todas as Províncias</option>
+                            <option value="Luanda">Luanda (Geral)</option>
+                            <option value="Talatona">Luanda - Talatona</option>
+                            <option value="Ingombota">Luanda - Ingombota</option>
+                            <option value="Maianga">Luanda - Maianga</option>
+                            <option value="Kilamba">Luanda - Kilamba</option>
+                            <option value="Viana">Luanda - Viana</option>
+                            <option value="Benguela">Benguela (Lobito / Benguela)</option>
+                            <option value="Huíla">Huíla (Lubango)</option>
+                            <option value="Huambo">Huambo</option>
+                            <option value="Cabinda">Cabinda</option>
+                            <option value="Namibe">Namibe (Moçâmedes)</option>
+                            <option value="Kwanza Sul">Kwanza Sul (Sumbe)</option>
+                            <option value="Malanje">Malanje</option>
+                            <option value="Remoto">Remoto (Todo o País)</option>
+                        </select>
+                    </div>
+
+                    <!-- Area Filter -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Área de Atuação</label>
+                        <select id="sidebar-area-select" onchange="syncAreaFilter('sidebar')" 
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:bg-white focus:border-brand-500 focus:outline-none cursor-pointer">
+                            <option value="Todas">Todas as Áreas</option>
+                            <option value="Tecnologia & TI">Tecnologia & TI</option>
+                            <option value="Engenharia & Construção">Engenharia & Construção</option>
+                            <option value="Petróleo, Gás & Energia">Petróleo, Gás & Energia</option>
+                            <option value="Banca, Finanças & Contabilidade">Banca, Finanças & Contabilidade</option>
+                            <option value="Administração & Gestão">Administração & Gestão</option>
+                            <option value="Marketing, Comunicação & Design">Marketing, Comunicação & Design</option>
+                            <option value="Saúde & Farmácia">Saúde & Farmácia</option>
+                            <option value="Direito">Direito</option>
+                            <option value="Logística & Transportes">Logística & Transportes</option>
+                            <option value="Educação & Formação">Educação & Formação</option>
+                        </select>
+                    </div>
+
+                    <!-- Modality Radio/Buttons -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Modalidade</label>
+                        <div class="grid grid-cols-3 gap-2 text-xs font-medium">
+                            <button type="button" onclick="setModalityButton('Todas')" data-mod="Todas" class="mod-btn py-2 px-3 rounded-xl border border-brand-600 bg-brand-50 text-brand-700 font-semibold text-center transition">
+                                Todas
+                            </button>
+                            <button type="button" onclick="setModalityButton('Presencial')" data-mod="Presencial" class="mod-btn py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-center transition">
+                                Presencial
+                            </button>
+                            <button type="button" onclick="setModalityButton('Remoto')" data-mod="Remoto" class="mod-btn py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-center transition">
+                                Remoto
+                            </button>
+                            <button type="button" onclick="setModalityButton('Híbrido')" data-mod="Híbrido" class="mod-btn py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-center transition">
+                                Híbrido
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Paid Only & Stipend Range Filter -->
+                    <div class="pt-3 border-t border-slate-100 space-y-3">
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="checkbox" id="paid-only-checkbox" onchange="applyFilters()" class="mt-0.5 w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500 cursor-pointer">
+                            <div>
+                                <span class="text-sm font-semibold text-slate-800 group-hover:text-brand-600 transition">Apenas estágios remunerados</span>
+                                <span class="block text-xs text-slate-500">Vagas com bolsa-auxílio em Kwanzas</span>
+                            </div>
+                        </label>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Faixa de Bolsa (Kz)</label>
+                            <select id="stipend-range-select" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:border-brand-500 focus:outline-none cursor-pointer">
+                                <option value="Todas">Qualquer valor em Kz</option>
+                                <option value="60k">A partir de 60.000 Kz/mês</option>
+                                <option value="90k">A partir de 90.000 Kz/mês</option>
+                                <option value="120k">A partir de 120.000 Kz/mês</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- JOB LISTINGS GRID -->
+            <div class="lg:col-span-9">
+                <!-- Active Filter Status Bar -->
+                <div class="flex items-center justify-between mb-4 text-xs text-slate-500">
+                    <p>A mostrar <strong id="showing-count" class="text-slate-900">0</strong> oportunidades</p>
+                    <div class="flex items-center gap-2">
+                        <span>Ordenar:</span>
+                        <select id="sort-select" onchange="applyFilters()" class="bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer">
+                            <option value="recent">Mais recentes</option>
+                            <option value="company">Empresa (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Jobs Container -->
+                <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Job Cards injected dynamically via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                    <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Nenhuma vaga encontrada</h3>
+                    <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+                        Não encontramos estágios com os filtros selecionados. Tente limpar os filtros ou explore outras áreas.
+                    </p>
+                    <button onclick="resetAllFilters()" class="mt-5 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition">
+                        Ver todas as vagas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- PARTNER COMPANIES STRIP -->
+    <section id="empresas" class="bg-white border-y border-slate-200/80 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="text-center text-xs font-bold uppercase tracking-widest text-slate-400 mb-8">
+                Empresas e organizações angolanas que apostam no primeiro emprego
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center justify-items-center opacity-80">
+                <div class="flex items-center gap-2 font-bold text-slate-700 text-base sm:text-lg"><i class="fa-solid fa-bolt text-brand-600"></i> KwanzaDigital</div>
+                <div class="flex items-center gap-2 font-bold text-slate-700 text-base sm:text-lg"><i class="fa-solid fa-landmark text-gold-600"></i> Banco Atlântico Sul</div>
+                <div class="flex items-center gap-2 font-bold text-slate-700 text-base sm:text-lg"><i class="fa-solid fa-ship text-brand-500"></i> PortoLog Lobito</div>
+                <div class="flex items-center gap-2 font-bold text-slate-700 text-base sm:text-lg"><i class="fa-solid fa-oil-well text-slate-800"></i> Cabinda Energy</div>
+                <div class="flex items-center gap-2 font-bold text-slate-700 text-base sm:text-lg"><i class="fa-solid fa-heart-pulse text-red-600"></i> Clínica Planalto</div>
+                <div class="flex items-center gap-2 font-bold text-slate-700 text-base sm:text-lg"><i class="fa-solid fa-mountain-sun text-gold-600"></i> Huíla AgroCom</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. SEÇÃO DE DICAS E RECURSOS PARA ESTAGIÁRIOS -->
+    <section id="dicas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Academia Aberta</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-3">Guia Prático para Estagiários</h2>
+            <p class="text-sm text-slate-600 mt-2">Recursos essenciais para destacares o teu perfil, mesmo sem experiência profissional prévia.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Tip Card 1 -->
+            <article class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-xl mb-5">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Como montar um currículo sem experiência</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Destaca projetos académicos, trabalhos voluntários, cursos online e competências técnicas. Os recrutadores de estágio procuram vontade de aprender e potencial.
+                    </p>
+                </div>
+                <button onclick="openTipModal(0)" class="mt-6 text-sm font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1.5 group">
+                    <span>Ler checklist completo</span>
+                    <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </article>
+
+            <!-- Tip Card 2 -->
+            <article class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-5">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Preparação para a primeira entrevista</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Pesquisa sobre a empresa antes da chamada, prepara uma apresentação pessoal de 60 segundos e tem 2 perguntas inteligentes prontas para fazer ao entrevistador.
+                    </p>
+                </div>
+                <button onclick="openTipModal(1)" class="mt-6 text-sm font-semibold text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-1.5 group">
+                    <span>Ver perguntas frequentes</span>
+                    <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </article>
+
+            <!-- Tip Card 3 -->
+            <article class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-5">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Direitos e boas práticas do estagiário</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Conhece os princípios da Lei Geral do Trabalho e dos estágios pré-profissionais em Angola: acordo escrito, supervisão técnica e respeito pelo horário académico.
+                    </p>
+                </div>
+                <button onclick="openTipModal(2)" class="mt-6 text-sm font-semibold text-gold-700 hover:text-gold-600 inline-flex items-center gap-1.5 group">
+                    <span>Conhecer os teus direitos</span>
+                    <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </article>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-brand-600 text-gold-400 flex items-center justify-center border border-gold-500/30">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <span class="text-lg font-bold text-white">O Estagiário <span class="text-gold-400 text-xs font-semibold ml-1">Angola</span></span>
+                </div>
+                <p class="text-xs text-center md:text-left">
+                    Iniciativa aberta para democratizar o acesso ao primeiro estágio nas 18 províncias de Angola.
+                </p>
+                <div class="flex items-center gap-4 text-sm">
+                    <button onclick="openPublishModal()" class="text-gold-400 hover:text-gold-300 font-medium">Publicar Vaga</button>
+                    <span>•</span>
+                    <a href="#vagas" class="hover:text-white transition">Vagas</a>
+                    <span>•</span>
+                    <a href="#dicas" class="hover:text-white transition">Dicas</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE AUTENTICAÇÃO (LOGIN/REGISTO)                                -->
+    <!-- ===================================================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card">
+                <button onclick="closeAuthModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="p-6 sm:p-8">
+                    <div id="auth-tabs" class="flex mb-6 border-b border-slate-200">
+                        <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 py-2 text-center text-sm font-semibold text-brand-600 border-b-2 border-brand-600">Entrar</button>
+                        <button onclick="switchAuthTab('register')" id="tab-register" class="flex-1 py-2 text-center text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-200">Registar</button>
+                    </div>
+                    <!-- Login Form -->
+                    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail *</label>
+                            <input type="email" id="login-email" required placeholder="seu@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Palavra-passe *</label>
+                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="login-remember" class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="text-xs font-medium text-slate-700">Lembrar-me</span>
+                        </label>
+                        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 transition">
+                            Entrar
+                        </button>
+                        <p class="text-center text-xs text-slate-500">
+                            <a href="#" onclick="showForgotPassword()" class="text-brand-600 hover:underline">Esqueceu a palavra-passe?</a>
+                        </p>
+                    </form>
+                    <!-- Register Form -->
+                    <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome *</label>
+                                <input type="text" id="reg-name" required placeholder="João" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Apelido *</label>
+                                <input type="text" id="reg-surname" required placeholder="Silva" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail *</label>
+                            <input type="email" id="reg-email" required placeholder="joao@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Palavra-passe *</label>
+                            <input type="password" id="reg-password" required placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirmar palavra-passe *</label>
+                            <input type="password" id="reg-confirm" required placeholder="Confirme a palavra-passe" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de conta *</label>
+                            <select id="reg-role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-brand-600 focus:outline-none">
+                                <option value="candidate">Sou Candidato (procurar estágio)</option>
+                                <option value="company">Sou Empresa (publicar vagas)</option>
+                            </select>
+                        </div>
+                        <label class="flex items-start gap-2 cursor-pointer">
+                            <input type="checkbox" id="reg-terms" required class="mt-0.5 w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="text-xs text-slate-600">Aceito os <a href="#" class="text-brand-600 hover:underline">Termos de Uso</a> e <a href="#" class="text-brand-600 hover:underline">Política de Privacidade</a></span>
+                        </label>
+                        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 transition">
+                            Criar Conta
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE PERFIL DO UTILIZADOR                                        -->
+    <!-- ===================================================================== -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card">
+                <button onclick="closeProfileModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="p-6 sm:p-8">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div id="profile-avatar-large" class="w-20 h-20 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-2xl font-bold">U</div>
+                        <div>
+                            <h3 id="profile-name" class="text-xl font-bold text-slate-900">Nome Utilizador</h3>
+                            <p id="profile-email" class="text-sm text-slate-500">email@exemplo.com</p>
+                            <span id="profile-role-badge" class="inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-bold bg-brand-50 text-brand-700">Candidato</span>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="p-3 rounded-xl bg-slate-50">
+                            <p class="text-xs font-semibold text-slate-700">As minhas estatísticas</p>
+                            <div class="flex gap-4 mt-2 text-sm">
+                                <span class="font-semibold text-brand-600" id="stat-applications">0</span> candidaturas
+                                <span class="font-semibold text-amber-600" id="stat-saved">0</span> guardadas
+                            </div>
+                        </div>
+                        <button onclick="openEditProfile()" class="w-full py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">
+                            <i class="fa-solid fa-pen mr-1.5"></i> Editar Perfil
+                        </button>
+                        <button onclick="changePassword()" class="w-full py-2 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                            <i class="fa-solid fa-lock mr-1.5"></i> Alterar Palavra-passe
+                        </button>
+                        <div class="pt-4 border-t border-slate-100">
+                            <button onclick="signOutUser()" class="w-full py-2 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 transition">
+                                <i class="fa-solid fa-sign-out-alt mr-1.5"></i> Sair
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PAINEL ADMIN                                                         -->
+    <!-- ===================================================================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card max-h-[90vh] flex flex-col">
+                <div class="bg-gradient-to-r from-red-600 to-red-700 text-white p-6 sm:p-8 border-b border-red-500/30 flex justify-between items-center">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-red-500 text-white text-xs font-extrabold mb-2">ADMINISTRADOR</span>
+                        <h2 class="text-2xl font-extrabold">Painel de Administração</h2>
+                    </div>
+                    <button onclick="closeAdminModal()" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <div class="p-6 sm:p-8 overflow-y-auto flex-1">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-red-50 p-4 rounded-2xl border border-red-100">
+                            <p class="text-xs font-semibold text-red-700">Total Vagas</p>
+                            <p class="text-3xl font-bold text-red-900" id="admin-total-jobs">0</p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-2xl border border-yellow-100">
+                            <p class="text-xs font-semibold text-yellow-700">Pendentes Aprovação</p>
+                            <p class="text-3xl font-bold text-yellow-900" id="admin-pending-jobs">0</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-2xl border border-green-100">
+                            <p class="text-xs font-semibold text-green-700">Total Utilizadores</p>
+                            <p class="text-3xl font-bold text-green-900" id="admin-total-users">0</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-red-600"></i> Vagas Pendentes
+                        </h3>
+                        <div id="admin-pending-list" class="space-y-3 max-h-96 overflow-y-auto">
+                            <div class="text-center py-8 text-slate-500">
+                                <i class="fa-solid fa-spinner fa-spin text-brand-600 text-2xl mb-2"></i>
+                                <p>A carregar vagas...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE EDIÇÃO DE PERFIL                                            -->
+    <!-- ===================================================================== -->
+    <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card">
+                <button onclick="closeEditProfileModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="p-6 sm:p-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6">Editar Perfil</h3>
+                    <form id="edit-profile-form" onsubmit="saveEditProfile(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome</label>
+                                <input type="text" id="edit-name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Apelido</label>
+                                <input type="text" id="edit-surname" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone/WhatsApp</label>
+                            <input type="tel" id="edit-phone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Instituição / Curso</label>
+                            <input type="text" id="edit-institution" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">LinkedIn / Portfólio</label>
+                            <input type="url" id="edit-linkedin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Bio / Sobre mim</label>
+                            <textarea id="edit-bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none"></textarea>
+                        </div>
+                        <div class="flex gap-3 pt-2">
+                            <button type="button" onclick="closeEditProfileModal()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 transition">
+                                Guardar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. MODAL DE DETALHES DA VAGA E CANDIDATURA RÁPIDA                     -->
+    <!-- ===================================================================== -->
+    <div id="job-detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card">
+                <!-- Close Button -->
+                <button onclick="closeJobModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition z-10">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+
+                <!-- Modal Header -->
+                <div class="bg-gradient-to-r from-brand-50 to-slate-50 p-6 sm:p-8 border-b border-slate-200">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <span id="modal-job-area" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-100 text-brand-700">Tecnologia</span>
+                        <span id="modal-job-modality" class="px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700">Remoto</span>
+                        <span id="modal-job-date" class="text-xs text-slate-500 ml-1">Publicado hoje</span>
+                    </div>
+                    <h2 id="modal-job-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 pr-10">Título da Vaga</h2>
+                    <div class="mt-3 flex flex-wrap items-center gap-4 text-sm text-slate-600">
+                        <span class="font-semibold text-slate-800"><i class="fa-solid fa-building text-brand-600 mr-1.5"></i><span id="modal-job-company">Empresa</span></span>
+                        <span><i class="fa-solid fa-location-dot text-slate-400 mr-1.5"></i><span id="modal-job-location">Local</span></span>
+                        <span class="font-bold text-gold-700 bg-gold-50 px-3 py-1 rounded-lg border border-gold-300">
+                            <i class="fa-solid fa-wallet mr-1.5"></i><span id="modal-job-stipend">Bolsa</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-6 sm:p-8 space-y-6 max-h-[75vh] overflow-y-auto">
+                    <div>
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">Sobre a Oportunidade</h4>
+                        <p id="modal-job-desc" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                            <h4 class="text-sm font-bold text-slate-900 mb-2.5 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-brand-600"></i> Responsabilidades
+                            </h4>
+                            <ul id="modal-job-resp" class="text-sm text-slate-600 space-y-2 list-disc list-inside"></ul>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                            <h4 class="text-sm font-bold text-slate-900 mb-2.5 flex items-center gap-2">
+                                <i class="fa-solid fa-star text-emerald-600"></i> Requisitos & Benefícios
+                            </h4>
+                            <ul id="modal-job-req" class="text-sm text-slate-600 space-y-2 list-disc list-inside"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Quick Application Section -->
+                    <div id="application-section" class="pt-6 border-t border-slate-200">
+                        <div id="already-applied-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center">
+                            <div class="w-12 h-12 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-emerald-900">Candidatura Enviada com Sucesso!</h4>
+                            <p class="text-sm text-emerald-700 mt-1">Os teus dados e currículo foram encaminhados diretamente para o recrutamento desta empresa em Angola.</p>
+                        </div>
+
+                        <form id="quick-apply-form" onsubmit="submitApplication(event)" class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-bold text-slate-900">Candidatura Rápida e Aberta</h3>
+                                <span class="text-xs font-medium text-slate-500">Sem necessidade de criar conta</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Completo *</label>
+                                    <input type="text" id="app-name" required placeholder="Ex: Esperança Tchissola" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp (+244) *</label>
+                                    <div class="flex">
+                                        <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 text-slate-700 text-xs font-bold">
+                                            +244
+                                        </span>
+                                        <input type="tel" id="app-phone" required placeholder="923 000 000" class="w-full px-3.5 py-2.5 rounded-r-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail de Contacto *</label>
+                                    <input type="email" id="app-email" required placeholder="esperanca.t@email.co.ao" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Instituição de Ensino / Curso *</label>
+                                    <input type="text" id="app-institution" required placeholder="Ex: UAN / ISPTEC / IMEL - Eng. Informática" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">LinkedIn ou Portfólio (Opcional)</label>
+                                    <input type="url" id="app-link" placeholder="https://linkedin.com/in/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Currículo (PDF/DOCX) *</label>
+                                    <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-dashed border-brand-400 bg-brand-50/40 hover:bg-brand-50 cursor-pointer text-sm text-slate-700 transition">
+                                        <span id="cv-file-label" class="truncate text-xs font-medium text-brand-700">
+                                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Selecionar ficheiro CV...
+                                        </span>
+                                        <input type="file" id="app-cv" accept=".pdf,.doc,.docx" required onchange="handleFileSelect(this)" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Por que queres estagiar connosco? *</label>
+                                <textarea id="app-message" rows="3" required placeholder="Conta brevemente o ano que frequentas, as tuas competências e motivação para esta vaga..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none"></textarea>
+                            </div>
+
+                            <div class="flex items-center justify-end gap-3 pt-2">
+                                <button type="button" onclick="closeJobModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                    Cancelar
+                                </button>
+                                <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 flex items-center gap-2 transition active:scale-95">
+                                    <i class="fa-solid fa-paper-plane text-gold-400"></i>
+                                    <span>Enviar Candidatura</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. MODAL DE "PUBLICAR VAGA GRÁTIS" (ABERTO À COMUNIDADE ANGOLANA)     -->
+    <!-- ===================================================================== -->
+    <div id="publish-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative animate-card">
+                <button onclick="closePublishModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+
+                <div class="bg-gradient-to-r from-brand-700 to-brand-600 text-white p-6 sm:p-8 border-b border-gold-500/30">
+                    <span class="inline-block px-3 py-1 rounded-full bg-gold-500 text-slate-950 text-xs font-extrabold mb-2">Angola • 100% Gratuito</span>
+                    <h2 class="text-2xl font-extrabold">Publicar Nova Vaga de Estágio</h2>
+                    <p class="text-brand-100 text-sm mt-1">Ajude um jovem angolano a iniciar a carreira. A oportunidade ficará visível imediatamente.</p>
+                </div>
+
+                <form id="publish-job-form" onsubmit="handlePublishJob(event)" class="p-6 sm:p-8 space-y-4 max-h-[75vh] overflow-y-auto">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Título da Vaga / Cargo *</label>
+                            <input type="text" id="pub-title" required placeholder="Ex: Estágio em Contabilidade e Fiscalidade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nome da Empresa / Organização *</label>
+                            <input type="text" id="pub-company" required placeholder="Ex: KwanzaDigital Lda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Área de Atuação *</label>
+                            <select id="pub-area" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-brand-600 focus:outline-none">
+                                <option value="Tecnologia & TI">Tecnologia & TI</option>
+                                <option value="Engenharia & Construção">Engenharia & Construção</option>
+                                <option value="Petróleo, Gás & Energia">Petróleo, Gás & Energia</option>
+                                <option value="Banca, Finanças & Contabilidade">Banca, Finanças & Contabilidade</option>
+                                <option value="Administração & Gestão">Administração & Gestão</option>
+                                <option value="Marketing, Comunicação & Design">Marketing, Comunicação & Design</option>
+                                <option value="Saúde & Farmácia">Saúde & Farmácia</option>
+                                <option value="Direito">Direito</option>
+                                <option value="Logística & Transportes">Logística & Transportes</option>
+                                <option value="Educação & Formação">Educação & Formação</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Província / Cidade *</label>
+                            <select id="pub-location" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-brand-600 focus:outline-none">
+                                <option value="Talatona, Luanda">Luanda - Talatona</option>
+                                <option value="Ingombota, Luanda">Luanda - Ingombota</option>
+                                <option value="Maianga, Luanda">Luanda - Maianga</option>
+                                <option value="Kilamba, Luanda">Luanda - Kilamba</option>
+                                <option value="Viana, Luanda">Luanda - Viana</option>
+                                <option value="Lobito, Benguela">Benguela - Lobito</option>
+                                <option value="Benguela, Benguela">Benguela - Cidade</option>
+                                <option value="Lubango, Huíla">Huíla - Lubango</option>
+                                <option value="Huambo, Huambo">Huambo</option>
+                                <option value="Cabinda, Cabinda">Cabinda</option>
+                                <option value="Moçâmedes, Namibe">Namibe - Moçâmedes</option>
+                                <option value="Sumbe, Kwanza Sul">Kwanza Sul - Sumbe</option>
+                                <option value="Malanje, Malanje">Malanje</option>
+                                <option value="Remoto (Todo o País)">Remoto (Todo o País)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Modalidade *</label>
+                            <select id="pub-modality" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-brand-600 focus:outline-none">
+                                <option value="Presencial">Presencial</option>
+                                <option value="Híbrido">Híbrido</option>
+                                <option value="Remoto">Remoto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Bolsa-auxílio em Kwanzas (Kz) *</label>
+                            <input type="text" id="pub-stipend" required placeholder="Ex: 100.000 Kz/mês ou A combinar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp ou E-mail de Recrutamento *</label>
+                            <input type="text" id="pub-contact" required placeholder="Ex: +244 923 000 000 ou rh@empresa.co.ao" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="checkbox" id="pub-is-paid" checked class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="text-xs font-semibold text-slate-700">Este estágio oferece bolsa-auxílio / subsídio em Kz</span>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Descrição da Vaga e Requisitos *</label>
+                        <textarea id="pub-desc" rows="4" required placeholder="Descreva as atividades do estagiário, curso pretendido, horários e benefícios (transporte, alimentação)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="closePublishModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/20 flex items-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-check-circle text-gold-400"></i>
+                            <span>Publicar Oportunidade</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE DICAS EDUCATIVAS                                             -->
+    <!-- ===================================================================== -->
+    <div id="tip-modal" class="fixed inset-0 z-50 hidden overflow-y-auto modal-backdrop" aria-modal="true">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 relative animate-card">
+                <button onclick="closeTipModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span id="tip-modal-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brand-50 text-brand-600">Guia</span>
+                <h3 id="tip-modal-title" class="text-2xl font-bold text-slate-900 mt-3 mb-4">Título</h3>
+                <div id="tip-modal-content" class="text-sm text-slate-600 space-y-3 leading-relaxed"></div>
+                <div class="mt-6 pt-4 border-t border-slate-100 text-right">
+                    <button onclick="closeTipModal()" class="px-5 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition">Entendi, obrigado!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. INITIAL REALISTIC INTERNSHIP DATASET (ANGOLA MARKET)
+        const initialJobs = [
+            {
+                id: 'job-ao-1',
+                title: 'Estágio em Desenvolvimento Web & Sistemas',
+                company: 'KwanzaDigital Tecnologia',
+                location: 'Talatona, Luanda',
+                modality: 'Híbrido',
+                area: 'Tecnologia & TI',
+                stipend: '150.000 Kz/mês',
+                stipendValue: 150000,
+                isPaid: true,
+                postedAt: 'Hoje',
+                timestamp: 108,
+                description: 'Procuramos um finalista ou recém-licenciado apaixonado por desenvolvimento web para integrar a nossa equipa de engenharia em Talatona. Irás participar na criação de plataformas digitais para empresas angolanas com mentoria técnica direta.',
+                responsibilities: [
+                    'Desenvolver interfaces responsivas com HTML, Tailwind CSS e JavaScript.',
+                    'Apoiar na integração de APIs e manutenção de bases de dados.',
+                    'Participar nas reuniões de planeamento semanal da equipa de produto.'
+                ],
+                requirements: [
+                    'Frequência universitária (3.º ao 5.º ano) em Engenharia Informática ou Ciências da Computação.',
+                    'Conhecimentos básicos de lógica de programação, Git e desenvolvimento web.',
+                    'Subsídio de alimentação e transporte incluídos.'
+                ]
+            },
+            {
+                id: 'job-ao-2',
+                title: 'Estágio em Contabilidade, Fiscalidade e Finanças',
+                company: 'Grupo Atlântico Consultores',
+                location: 'Ingombota, Luanda',
+                modality: 'Presencial',
+                area: 'Banca, Finanças & Contabilidade',
+                stipend: '120.000 Kz/mês',
+                stipendValue: 120000,
+                isPaid: true,
+                postedAt: 'Hoje',
+                timestamp: 107,
+                description: 'Oportunidade no centro financeiro da Ingombota para estudantes de Contabilidade e Gestão aplicarem conhecimentos do Plano Geral de Contabilidade (PGC) angolano e obrigações fiscais junto à AGT.',
+                responsibilities: [
+                    'Classificação e lançamento contabilístico de documentos financeiros.',
+                    'Apoiar no apuramento de impostos (IVA, IRT e Imposto Industrial).',
+                    'Auxiliar nas reconciliações bancárias mensais.'
+                ],
+                requirements: [
+                    'Estudante universitário ou técnico médio concluído em Contabilidade, Economia ou Gestão.',
+                    'Domínio prático de Microsoft Excel.',
+                    'Horário de 6 horas diárias compatível com aulas noturnas.'
+                ]
+            },
+            {
+                id: 'job-ao-3',
+                title: 'Estágio Curricular em Engenharia Civil & Obras',
+                company: 'Construtora Benguela Sul',
+                location: 'Lobito, Benguela',
+                modality: 'Presencial',
+                area: 'Engenharia & Construção',
+                stipend: '135.000 Kz/mês',
+                stipendValue: 135000,
+                isPaid: true,
+                postedAt: 'Há 1 dia',
+                timestamp: 106,
+                description: 'Acompanhamento técnico de projetos de reabilitação urbana e infraestruturas no Lobito, apoiando engenheiros residentes no controlo de materiais, medições e segurança no trabalho.',
+                responsibilities: [
+                    'Apoiar a fiscalização diária em estaleiro de obra.',
+                    'Elaborar autos de medição e relatórios fotográficos semanais.',
+                    'Revisar plantas técnicas em AutoCAD.'
+                ],
+                requirements: [
+                    'Estudante do 4.º ou 5.º ano de Engenharia Civil.',
+                    'Conhecimentos de AutoCAD e leitura de projetos estruturais.',
+                    'Transporte e refeição no estaleiro garantidos pela empresa.'
+                ]
+            },
+            {
+                id: 'job-ao-4',
+                title: 'Estágio em Gestão Comercial e Atendimento ao Cliente',
+                company: 'Huíla AgroCom & Distribuição',
+                location: 'Lubango, Huíla',
+                modality: 'Presencial',
+                area: 'Administração & Gestão',
+                stipend: '85.000 Kz/mês',
+                stipendValue: 85000,
+                isPaid: true,
+                postedAt: 'Há 2 dias',
+                timestamp: 105,
+                description: 'Integra a equipa comercial da nossa sede no Lubango para apoiar o relacionamento com clientes empresariais da região sul, elaboração de propostas e acompanhamento pós-venda.',
+                responsibilities: [
+                    'Atender e registar pedidos de clientes no sistema de faturação.',
+                    'Apoiar na prospeção de novos parceiros comerciais na Huíla e Namibe.',
+                    'Organizar relatórios semanais de desempenho de vendas.'
+                ],
+                requirements: [
+                    'Estudante de Administração, Gestão Comercial, Economia ou áreas afins.',
+                    'Boa capacidade de comunicação, simpatia e organização.',
+                    'Possibilidade real de efetivação após 6 meses.'
+                ]
+            },
+            {
+                id: 'job-ao-5',
+                title: 'Estágio em Marketing Digital e Redes Sociais',
+                company: 'Agência Criativa Luanda',
+                location: 'Remoto (Todo o País)',
+                modality: 'Remoto',
+                area: 'Marketing, Comunicação & Design',
+                stipend: '95.000 Kz/mês',
+                stipendValue: 95000,
+                isPaid: true,
+                postedAt: 'Há 2 dias',
+                timestamp: 104,
+                description: 'Vaga 100% remota aberta a candidatos de qualquer província de Angola com acesso estável à internet. Vais criar conteúdos digitais, gerir comunidades e apoiar campanhas no Instagram, Facebook e LinkedIn.',
+                responsibilities: [
+                    'Produzir textos criativos e calendários de publicação para marcas nacionais.',
+                    'Criar peças gráficas simples no Canva ou Figma.',
+                    'Acompanhar métricas de alcance e interação das campanhas.'
+                ],
+                requirements: [
+                    'Estudante ou recém-formado em Comunicação Social, Marketing ou Design.',
+                    'Excelente domínio da língua portuguesa e criatividade.',
+                    'Subsídio mensal de dados de internet incluído na bolsa.'
+                ]
+            },
+            {
+                id: 'job-ao-6',
+                title: 'Estágio em Logística e Cadeia de Suprimentos',
+                company: 'TransViana Operações & Carga',
+                location: 'Viana, Luanda',
+                modality: 'Presencial',
+                area: 'Logística & Transportes',
+                stipend: '110.000 Kz/mês',
+                stipendValue: 110000,
+                isPaid: true,
+                postedAt: 'Há 3 dias',
+                timestamp: 103,
+                description: 'Oportunidade no polo industrial de Viana para aprender na prática gestão de armazéns, controlo de inventário, despacho aduaneiro e planeamento de rotas de distribuição nacional.',
+                responsibilities: [
+                    'Apoiar na conferência de entrada e saída de mercadorias em armazém.',
+                    'Atualizar mapas de stock e guias de remessa.',
+                    'Acompanhar o planeamento diário da frota de distribuição.'
+                ],
+                requirements: [
+                    'Estudante de Logística, Gestão de Transportes, Engenharia Industrial ou Administração.',
+                    'Bons conhecimentos de Excel e atenção ao detalhe.',
+                    'Transporte de pessoal a partir da Maianga e Kilamba.'
+                ]
+            },
+            {
+                id: 'job-ao-7',
+                title: 'Estágio Académico em Enfermagem e Cuidados Clínicos',
+                company: 'Clínica Planalto Central',
+                location: 'Huambo, Huambo',
+                modality: 'Presencial',
+                area: 'Saúde & Farmácia',
+                stipend: '65.000 Kz/mês',
+                stipendValue: 65000,
+                isPaid: true,
+                postedAt: 'Há 4 dias',
+                timestamp: 102,
+                description: 'Estágio supervisionado na cidade do Huambo destinado a estudantes finalistas de Enfermagem que procuram vivência prática em triagem, atendimento ambulatorial e apoio clínico.',
+                responsibilities: [
+                    'Auxiliar na triagem inicial e verificação de sinais vitais.',
+                    'Acompanhar procedimentos de enfermagem sob supervisão direta.',
+                    'Zelar pela organização e biossegurança das salas de atendimento.'
+                ],
+                requirements: [
+                    'Frequência do último ano do curso médio ou superior de Enfermagem.',
+                    'Carta de apresentação da instituição de ensino.',
+                    'Certificado oficial de horas práticas no término do estágio.'
+                ]
+            },
+            {
+                id: 'job-ao-8',
+                title: 'Estágio em Suporte de TI e Infraestrutura de Redes',
+                company: 'Cabinda Energy & Serviços',
+                location: 'Cabinda, Cabinda',
+                modality: 'Presencial',
+                area: 'Tecnologia & TI',
+                stipend: '145.000 Kz/mês',
+                stipendValue: 145000,
+                isPaid: true,
+                postedAt: 'Há 5 dias',
+                timestamp: 101,
+                description: 'Integrar a equipa de suporte técnico em Cabinda, prestando assistência aos utilizadores internos, manutenção preventiva de equipamentos informáticos e monitorização da rede corporativa.',
+                responsibilities: [
+                    'Prestar suporte técnico de 1.º nível (hardware, software e impressoras).',
+                    'Auxiliar na configuração de contas de utilizador e pontos de rede.',
+                    'Registar e acompanhar chamados no sistema interno de Helpdesk.'
+                ],
+                requirements: [
+                    'Estudante ou técnico médio em Informática, Telecomunicações ou Redes.',
+                    'Conhecimentos sólidos de Windows, Office 365 e redes locais (TCP/IP).',
+                    'Alimentação no refeitório da empresa incluída.'
+                ]
+            }
+        ];
+
+        // Educational Tips Content (Angola Context)
+        const tipsData = [
+            {
+                badge: 'Currículo Angola',
+                title: 'Como montar um currículo competitivo sem experiência',
+                content: `
+                    <p>As empresas angolanas valorizam candidatos organizados, pontuais e com vontade de aprender. Mesmo sem experiência formal, podes destacar-te:</p>
+                    <ul class="list-disc list-inside space-y-2 mt-2">
+                        <li><strong>Dados de contacto atualizados:</strong> Inclui o teu número de telefone/WhatsApp (+244) ativo, município/província e e-mail profissional.</li>
+                        <li><strong>Formação e Projetos:</strong> Destaca a tua universidade ou instituto médio, projetos académicos, trabalhos de fim de curso ou estágios curriculares.</li>
+                        <li><strong>Ferramentas práticas:</strong> Menciona o teu nível real de Excel, Word, PowerPoint, softwares da tua área e idiomas (Inglês/Francês).</li>
+                        <li><strong>Sê objetivo (1 a 2 páginas):</strong> Evita textos longos; usa tópicos claros e revê bem a ortografia antes de guardar em PDF.</li>
+                    </ul>
+                `
+            },
+            {
+                badge: 'Entrevistas',
+                title: 'Preparação para a primeira entrevista de estágio',
+                content: `
+                    <p>Uma boa preparação reduz o nervosismo e mostra profissionalismo aos recrutadores:</p>
+                    <ul class="list-disc list-inside space-y-2 mt-2">
+                        <li><strong>Conhece a empresa:</strong> Pesquisa o setor de atuação, serviços e localização da empresa antes da entrevista.</li>
+                        <li><strong>Pontualidade é essencial:</strong> Chega 15 minutos antes se for presencial (planeia bem o trânsito em Luanda ou na tua cidade) ou testa a internet 10 minutos antes se for online.</li>
+                        <li><strong>Apresentação pessoal clara:</strong> Prepara um resumo de 1 minuto sobre o que estudas, os teus pontos fortes e por que queres aprender naquela área.</li>
+                        <li><strong>Mostra disponibilidade e interesse:</strong> Faz perguntas sobre como funciona o acompanhamento do estagiário na equipa.</li>
+                    </ul>
+                `
+            },
+            {
+                badge: 'Direitos & Ética',
+                title: 'Direitos e boas práticas do estagiário em Angola',
+                content: `
+                    <p>O estágio é uma etapa de aprendizagem supervisionada que deve respeitar boas práticas profissionais:</p>
+                    <ul class="list-disc list-inside space-y-2 mt-2">
+                        <li><strong>Acordo de Estágio:</strong> Pede sempre a formalização por escrito onde constem a duração, horário, tarefas e valor da bolsa-auxílio ou subsídios (transporte/alimentação).</li>
+                        <li><strong>Acompanhamento técnico:</strong> Todo estagiário deve ter um supervisor ou tutor responsável por orientar as suas tarefas.</li>
+                        <li><strong>Equilíbrio com os estudos:</strong> O horário deve permitir que continues a assistir às aulas e realizar provas académicas.</li>
+                        <li><strong>Segurança contra fraudes:</strong> No portal <em>O Estagiário</em> todas as vagas são gratuitas. Nunca faças pagamentos para participar em entrevistas ou processos de seleção.</li>
+                    </ul>
+                `
+            }
+        ];
+
+        // 2. APPLICATION STATE
+        let jobs = [];
+        let savedJobIds = [];
+        let appliedJobIds = [];
+        let currentModalJobId = null;
+        let currentViewTab = 'all'; // 'all' or 'saved'
+        let currentModality = 'Todas';
+
+        // Initialize State from LocalStorage & Firestore
+        async function initApp() {
+            try {
+                const storedJobs = localStorage.getItem('o_estagiario_ao_jobs');
+                const storedSaved = localStorage.getItem('o_estagiario_ao_saved');
+                const storedApplied = localStorage.getItem('o_estagiario_ao_applied');
+
+                jobs = storedJobs ? JSON.parse(storedJobs) : [...initialJobs];
+                savedJobIds = storedSaved ? JSON.parse(storedSaved) : [];
+                appliedJobIds = storedApplied ? JSON.parse(storedApplied) : [];
+            } catch (e) {
+                console.warn('LocalStorage indisponível, usando memória local.', e);
+                jobs = [...initialJobs];
+            }
+
+            // Load jobs from Firestore if available
+            if (window.firebase?.db) {
+                try {
+                    const { db, collection, query, where, getDocs, orderBy } = window.firebase;
+                    const jobsQuery = query(
+                        collection(window.firebase.db, 'jobs'),
+                        where('status', '==', 'approved'),
+                        orderBy('timestamp', 'desc')
+                    );
+                    const snapshot = await getDocs(jobsQuery);
+                    const firestoreJobs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                    // Merge with local jobs, avoiding duplicates
+                    const existingIds = new Set(jobs.map(j => j.id));
+                    const newJobs = firestoreJobs.filter(j => !existingIds.has(j.id));
+                    jobs = [...newJobs, ...jobs];
+                } catch (e) {
+                    console.warn('Erro ao carregar do Firestore:', e);
+                }
+            }
+
+            applyFilters();
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem('o_estagiario_ao_jobs', JSON.stringify(jobs));
+                localStorage.setItem('o_estagiario_ao_saved', JSON.stringify(savedJobIds));
+                localStorage.setItem('o_estagiario_ao_applied', JSON.stringify(appliedJobIds));
+            } catch (e) {
+                console.warn('Erro ao guardar no LocalStorage:', e);
+            }
+        }
+
+        // 3. FILTERING & RENDERING LOGIC
+        function syncSearchInputs(source) {
+            const heroVal = document.getElementById('hero-search-input').value;
+            const sideVal = document.getElementById('sidebar-search-input').value;
+            if (source === 'hero') {
+                document.getElementById('sidebar-search-input').value = heroVal;
+            } else {
+                document.getElementById('hero-search-input').value = sideVal;
+            }
+            applyFilters();
+        }
+
+        function syncAreaFilter(source) {
+            const heroVal = document.getElementById('hero-area-select').value;
+            const sideVal = document.getElementById('sidebar-area-select').value;
+            if (source === 'hero') {
+                document.getElementById('sidebar-area-select').value = heroVal;
+            } else {
+                document.getElementById('hero-area-select').value = sideVal;
+            }
+            applyFilters();
+        }
+
+        function syncLocationFilter(source) {
+            const heroVal = document.getElementById('hero-location-select').value;
+            const sideVal = document.getElementById('sidebar-location-select').value;
+            if (source === 'hero') {
+                document.getElementById('sidebar-location-select').value = heroVal;
+            } else {
+                document.getElementById('hero-location-select').value = sideVal;
+            }
+            applyFilters();
+        }
+
+        function setModalityButton(mod) {
+            currentModality = mod;
+            
+            document.querySelectorAll('.mod-btn').forEach(btn => {
+                if (btn.dataset.mod === mod) {
+                    btn.className = 'mod-btn py-2 px-3 rounded-xl border border-brand-600 bg-brand-50 text-brand-700 font-semibold text-center transition';
+                } else {
+                    btn.className = 'mod-btn py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-center transition';
+                }
+            });
+            applyFilters();
+        }
+
+        function quickTagSearch(keyword) {
+            document.getElementById('hero-search-input').value = keyword;
+            document.getElementById('sidebar-search-input').value = keyword;
+            applyFilters();
+            document.getElementById('vagas').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function quickTagLocation(loc) {
+            document.getElementById('hero-location-select').value = loc;
+            document.getElementById('sidebar-location-select').value = loc;
+            applyFilters();
+            document.getElementById('vagas').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function quickTagModality(mod) {
+            setModalityButton(mod);
+            document.getElementById('vagas').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function quickTagPaid() {
+            document.getElementById('paid-only-checkbox').checked = true;
+            applyFilters();
+            document.getElementById('vagas').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetAllFilters() {
+            document.getElementById('hero-search-input').value = '';
+            document.getElementById('sidebar-search-input').value = '';
+            document.getElementById('hero-area-select').value = 'Todas';
+            document.getElementById('sidebar-area-select').value = 'Todas';
+            document.getElementById('hero-location-select').value = 'Todas';
+            document.getElementById('sidebar-location-select').value = 'Todas';
+            document.getElementById('stipend-range-select').value = 'Todas';
+            document.getElementById('paid-only-checkbox').checked = false;
+            currentViewTab = 'all';
+            updateTabUI();
+            setModalityButton('Todas');
+            showToast('Filtros limpos com sucesso.', 'info');
+        }
+
+        function setViewTab(tab) {
+            currentViewTab = tab;
+            updateTabUI();
+            applyFilters();
+        }
+
+        function updateTabUI() {
+            const tabAll = document.getElementById('tab-all');
+            const tabSaved = document.getElementById('tab-saved');
+            if (currentViewTab === 'all') {
+                tabAll.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white transition';
+                tabSaved.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
+            } else {
+                tabAll.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                tabSaved.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white flex items-center gap-1.5 transition';
+            }
+        }
+
+        function extractNumericKz(stipendStr, fallbackVal) {
+            if (typeof fallbackVal === 'number' && fallbackVal > 0) return fallbackVal;
+            if (!stipendStr) return 0;
+            const digits = stipendStr.replace(/\./g, '').match(/\d+/);
+            return digits ? parseInt(digits[0], 10) : 0;
+        }
+
+        function applyFilters() {
+            const searchText = document.getElementById('sidebar-search-input').value.toLowerCase().trim();
+            const area = document.getElementById('sidebar-area-select').value;
+            const locationFilter = document.getElementById('sidebar-location-select').value;
+            const stipendRange = document.getElementById('stipend-range-select').value;
+            const paidOnly = document.getElementById('paid-only-checkbox').checked;
+            const sortBy = document.getElementById('sort-select').value;
+
+            // Update Counters
+            document.getElementById('count-all').textContent = jobs.length;
+            document.getElementById('count-saved').textContent = savedJobIds.length;
+
+            let filtered = jobs.filter(job => {
+                // View tab check
+                if (currentViewTab === 'saved' && !savedJobIds.includes(job.id)) {
+                    return false;
+                }
+                // Text match
+                if (searchText) {
+                    const haystack = `${job.title} ${job.company} ${job.location} ${job.area} ${job.description}`.toLowerCase();
+                    if (!haystack.includes(searchText)) return false;
+                }
+                // Area match
+                if (area !== 'Todas' && job.area !== area) {
+                    return false;
+                }
+                // Location / Province match
+                if (locationFilter !== 'Todas') {
+                    const locHaystack = `${job.location} ${job.modality}`.toLowerCase();
+                    if (!locHaystack.includes(locationFilter.toLowerCase())) {
+                        return false;
+                    }
+                }
+                // Modality match
+                if (currentModality !== 'Todas' && job.modality !== currentModality) {
+                    return false;
+                }
+                // Paid only match
+                if (paidOnly && !job.isPaid) {
+                    return false;
+                }
+                // Stipend Range match (Kz)
+                if (stipendRange !== 'Todas') {
+                    const val = extractNumericKz(job.stipend, job.stipendValue);
+                    if (stipendRange === '60k' && val < 60000) return false;
+                    if (stipendRange === '90k' && val < 90000) return false;
+                    if (stipendRange === '120k' && val < 120000) return false;
+                }
+                return true;
+            });
+
+            // Sorting
+            if (sortBy === 'company') {
+                filtered.sort((a, b) => a.company.localeCompare(b.company));
+            } else {
+                filtered.sort((a, b) => b.timestamp - a.timestamp);
+            }
+
+            renderJobs(filtered);
+        }
+
+        function renderJobs(jobList) {
+            const grid = document.getElementById('jobs-grid');
+            const emptyState = document.getElementById('empty-state');
+            document.getElementById('showing-count').textContent = jobList.length;
+
+            if (jobList.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = jobList.map(job => {
+                const isSaved = savedJobIds.includes(job.id);
+                const isApplied = appliedJobIds.includes(job.id);
+                
+                // Modality badge styling
+                let modBadgeClass = 'bg-slate-100 text-slate-700';
+                let modIcon = 'fa-building';
+                if (job.modality === 'Remoto') {
+                    modBadgeClass = 'bg-blue-50 text-blue-700 border border-blue-100';
+                    modIcon = 'fa-laptop-house';
+                } else if (job.modality === 'Híbrido') {
+                    modBadgeClass = 'bg-indigo-50 text-indigo-700 border border-indigo-100';
+                    modIcon = 'fa-arrows-left-right';
+                }
+
+                // Stipend badge styling (Kz)
+                const stipendClass = job.isPaid 
+                    ? 'bg-gold-50 text-gold-700 border border-gold-300' 
+                    : 'bg-slate-100 text-slate-600 border border-slate-200';
+
+                return `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/90 hover:border-brand-300 shadow-sm hover:shadow-lg hover:shadow-slate-200/50 transition-all flex flex-col justify-between animate-card group">
+                    <div>
+                        <!-- Top Row: Area + Date + Bookmark -->
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700">
+                                    ${escapeHTML(job.area)}
+                                </span>
+                                <span class="text-xs text-slate-400">• ${escapeHTML(job.postedAt)}</span>
+                            </div>
+                            <button onclick="toggleSaveJob('${job.id}', event)" title="${isSaved ? 'Remover dos guardados' : 'Guardar vaga'}" 
+                                    class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center border ${isSaved ? 'bg-gold-50 border-gold-300 text-gold-600' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-gold-600'} transition">
+                                <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- Title & Company -->
+                        <h3 onclick="openJobModal('${job.id}')" class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition cursor-pointer leading-snug">
+                            ${escapeHTML(job.title)}
+                        </h3>
+                        <p class="text-sm font-medium text-slate-600 mt-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-building text-slate-400 text-xs"></i>
+                            <span>${escapeHTML(job.company)}</span>
+                        </p>
+
+                        <!-- Metadata Pills -->
+                        <div class="flex flex-wrap items-center gap-2 mt-4">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                                <i class="fa-solid fa-location-dot text-brand-600"></i>
+                                ${escapeHTML(job.location)}
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg ${modBadgeClass}">
+                                <i class="fa-solid ${modIcon}"></i>
+                                ${escapeHTML(job.modality)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Footer: Stipend in Kz & CTA -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="block text-[10px] uppercase font-bold text-slate-400">Bolsa-auxílio (Kz)</span>
+                            <span class="inline-block mt-0.5 text-xs font-extrabold px-2.5 py-1 rounded-lg ${stipendClass}">
+                                ${escapeHTML(job.stipend)}
+                            </span>
+                        </div>
+
+                        ${isApplied ? `
+                            <button onclick="openJobModal('${job.id}')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>Candidatura Enviada</span>
+                            </button>
+                        ` : `
+                            <button onclick="openJobModal('${job.id}')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-600/20 transition active:scale-95">
+                                Ver Detalhes / Candidatar
+                            </button>
+                        `}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // 4. FAVORITES (BOOKMARK) SYSTEM
+        function toggleSaveJob(jobId, event) {
+            if (event) event.stopPropagation();
+            const index = savedJobIds.indexOf(jobId);
+            if (index > -1) {
+                savedJobIds.splice(index, 1);
+                showToast('Vaga removida das tuas guardadas.', 'info');
+            } else {
+                savedJobIds.push(jobId);
+                showToast('Vaga guardada nos favoritos!', 'success');
+            }
+            saveStateToStorage();
+            applyFilters();
+        }
+
+        // 5. JOB DETAILS & QUICK APPLICATION MODAL
+        function openJobModal(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+            currentModalJobId = jobId;
+
+            document.getElementById('modal-job-area').textContent = job.area;
+            document.getElementById('modal-job-modality').textContent = job.modality;
+            document.getElementById('modal-job-date').textContent = `Publicado ${job.postedAt.toLowerCase()}`;
+            document.getElementById('modal-job-title').textContent = job.title;
+            document.getElementById('modal-job-company').textContent = job.company;
+            document.getElementById('modal-job-location').textContent = job.location;
+            document.getElementById('modal-job-stipend').textContent = job.stipend;
+            document.getElementById('modal-job-desc').textContent = job.description;
+
+            // Populate lists
+            const respList = document.getElementById('modal-job-resp');
+            respList.innerHTML = (job.responsibilities || ['Apoiar as atividades diárias da equipa.', 'Participar em projetos práticos com mentoria.'])
+                .map(item => `<li>${escapeHTML(item)}</li>`).join('');
+
+            const reqList = document.getElementById('modal-job-req');
+            reqList.innerHTML = (job.requirements || ['Frequência universitária ou recém-formado na área.', 'Vontade de aprender e trabalhar em equipa.'])
+                .map(item => `<li>${escapeHTML(item)}</li>`).join('');
+
+            // Check if already applied
+            const isApplied = appliedJobIds.includes(jobId);
+            const formEl = document.getElementById('quick-apply-form');
+            const appliedBox = document.getElementById('already-applied-box');
+
+            if (isApplied) {
+                formEl.classList.add('hidden');
+                appliedBox.classList.remove('hidden');
+            } else {
+                formEl.reset();
+                document.getElementById('cv-file-label').innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Selecionar ficheiro CV...';
+                formEl.classList.remove('hidden');
+                appliedBox.classList.add('hidden');
+            }
+
+            document.getElementById('job-detail-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeJobModal() {
+            document.getElementById('job-detail-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            currentModalJobId = null;
+        }
+
+        function handleFileSelect(input) {
+            const label = document.getElementById('cv-file-label');
+            if (input.files && input.files[0]) {
+                label.innerHTML = `<i class="fa-solid fa-file-pdf text-emerald-600 mr-1.5"></i>${escapeHTML(input.files[0].name)}`;
+            }
+        }
+
+        async function submitApplication(event) {
+            event.preventDefault();
+            if (!currentModalJobId) return;
+
+            // Check if user is logged in
+            if (!currentUser) {
+                showToast('Precisa de estar logado para candidatar-se', 'error');
+                closeJobModal();
+                openAuthModal('login');
+                return;
+            }
+
+            // Only candidates can apply
+            if (currentUserData?.role !== 'candidate') {
+                showToast('Apenas candidatos podem candidatar-se a vagas', 'error');
+                return;
+            }
+
+            // Validate form
+            const name = document.getElementById('app-name').value.trim();
+            const phone = document.getElementById('app-phone').value.trim();
+            const email = document.getElementById('app-email').value.trim();
+            const institution = document.getElementById('app-institution').value.trim();
+            const message = document.getElementById('app-message').value.trim();
+
+            if (!name || !phone || !email || !institution || !message) {
+                showToast('Por favor preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+
+            const { db, collection, addDoc, doc, getDoc, updateDoc, arrayUnion } = window.firebase;
+
+            try {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'A enviar...';
+
+                const application = {
+                    jobId: currentModalJobId,
+                    candidateId: currentUser.uid,
+                    candidateName: currentUserData?.fullName || currentUser?.displayName,
+                    candidateEmail: currentUser?.email,
+                    candidatePhone: document.getElementById('app-phone').value,
+                    institution: document.getElementById('app-institution').value,
+                    linkedin: document.getElementById('app-link').value,
+                    message: document.getElementById('app-message').value,
+                    status: 'pending',
+                    appliedAt: window.firebase.serverTimestamp()
+                };
+
+                await addDoc(collection(window.firebase.db, 'applications'), application);
+
+                // Update local state
+                if (!appliedJobIds.includes(currentModalJobId)) {
+                    appliedJobIds.push(currentModalJobId);
+                    saveStateToStorage();
+                }
+
+                // Update user's applications array in Firestore
+                await updateDoc(doc(window.firebase.db, 'users', currentUser.uid), {
+                    applications: arrayUnion(currentModalJobId)
+                });
+
+                document.getElementById('quick-apply-form').classList.add('hidden');
+                document.getElementById('already-applied-box').classList.remove('hidden');
+
+                showToast('Candidatura enviada com sucesso!', 'success');
+                applyFilters();
+            } catch (error) {
+                showToast('Erro ao candidatar: ' + error.message, 'error');
+            }
+        }
+        // 6. PUBLISH NEW JOB MODAL (OPEN TO COMMUNITY IN ANGOLA)
+        function openPublishModal() {
+            if (!currentUser) {
+                showToast('Precisa de estar logado para publicar vagas', 'error');
+                openAuthModal('login');
+                return;
+            }
+            if (currentUserData?.role !== 'company' && currentUserData?.role !== 'admin') {
+                showToast('Apenas empresas podem publicar vagas', 'error');
+                return;
+            }
+            document.getElementById('publish-job-form').reset();
+            document.getElementById('publish-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePublishModal() {
+            document.getElementById('publish-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        async function handlePublishJob(event) {
+            event.preventDefault();
+
+            // Check if user is logged in
+            if (!currentUser) {
+                showToast('Precisa de estar logado para publicar vagas', 'error');
+                closePublishModal();
+                openAuthModal('login');
+                return;
+            }
+
+            // Only companies and admins can publish
+            if (currentUserData?.role !== 'company' && currentUserData?.role !== 'admin') {
+                showToast('Apenas empresas podem publicar vagas', 'error');
+                return;
+            }
+
+            const title = document.getElementById('pub-title').value.trim();
+            const company = document.getElementById('pub-company').value.trim();
+            const area = document.getElementById('pub-area').value;
+            const modality = document.getElementById('pub-modality').value;
+            const location = document.getElementById('pub-location').value;
+            const stipend = document.getElementById('pub-stipend').value.trim();
+            const contact = document.getElementById('pub-contact').value.trim();
+            const isPaid = document.getElementById('pub-is-paid').checked;
+            const desc = document.getElementById('pub-desc').value.trim();
+
+            if (!title || !company || !location || !stipend || !contact || !desc) {
+                showToast('Por favor preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+
+            const newJob = {
+                title,
+                company,
+                location,
+                modality,
+                area,
+                stipend,
+                stipendValue: extractNumericKz(stipend, 0),
+                isPaid,
+                contact,
+                description: desc,
+                status: 'pending', // Requires admin approval
+                postedAt: 'Agora mesmo',
+                timestamp: Date.now(),
+                description: desc,
+                authorId: currentUser.uid,
+                authorName: currentUserData?.fullName || currentUser?.displayName,
+                authorEmail: currentUser?.email,
+                responsibilities: [
+                    'Colaborar diretamente com a equipa na execução de tarefas da área.',
+                    'Participar no acompanhamento semanal com o orientador de estágio.'
+                ],
+                requirements: [
+                    'Estudante ou recém-formado em Angola com interesse na área.',
+                    `Bolsa / Condições: ${stipend}.`,
+                    `Contacto direto de recrutamento: ${contact}.`
+                ],
+                createdAt: window.firebase.serverTimestamp()
+            };
+
+            const { db, collection, addDoc } = window.firebase;
+
+            try {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'A publicar...';
+
+                const docRef = await addDoc(collection(window.firebase.db, 'jobs'), newJob);
+
+                // Add to local state for immediate display (with pending status)
+                const jobWithId = { ...newJob, id: docRef.id };
+                jobs.unshift(jobWithId);
+                applyFilters();
+
+                closePublishModal();
+                document.getElementById('publish-job-form').reset();
+                showToast('Vaga submetida para aprovação! Será visível após revisão.', 'success');
+                document.getElementById('vagas').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                showToast('Erro ao publicar: ' + error.message, 'error');
+            }
+        }
+
+        // 7. ROLE SWITCHER & MOBILE MENU
+        function switchRole(role) {
+            const btnCand = document.getElementById('role-candidate');
+            const btnComp = document.getElementById('role-company');
+            const mBtnCand = document.getElementById('mobile-role-candidate');
+            const mBtnComp = document.getElementById('mobile-role-company');
+            const banner = document.getElementById('company-banner');
+
+            if (role === 'company') {
+                btnComp.className = 'px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition-all';
+                btnCand.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                mBtnComp.className = 'py-2 rounded-lg bg-white text-brand-600 shadow-sm';
+                mBtnCand.className = 'py-2 rounded-lg text-slate-600';
+                banner.classList.remove('hidden');
+                showToast('Modo Empresa ativado: Pode publicar vagas gratuitamente.', 'info');
+            } else {
+                btnCand.className = 'px-3 py-1.5 rounded-lg bg-white text-brand-600 shadow-sm transition-all';
+                btnComp.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                mBtnCand.className = 'py-2 rounded-lg bg-white text-brand-600 shadow-sm';
+                mBtnComp.className = 'py-2 rounded-lg text-slate-600';
+                banner.classList.add('hidden');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // 8. EDUCATIONAL TIPS MODAL
+        function openTipModal(index) {
+            const tip = tipsData[index];
+            if (!tip) return;
+            document.getElementById('tip-modal-badge').textContent = tip.badge;
+            document.getElementById('tip-modal-title').textContent = tip.title;
+            document.getElementById('tip-modal-content').innerHTML = tip.content;
+            document.getElementById('tip-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTipModal() {
+            document.getElementById('tip-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 9. TOAST NOTIFICATION SYSTEM & SECURITY HELPERS
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const isSuccess = type === 'success';
+            const bgClass = isSuccess ? 'bg-slate-900 text-white border-emerald-500/50' : 'bg-white text-slate-800 border-slate-200';
+            const iconHtml = isSuccess 
+                ? '<i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>' 
+                : '<i class="fa-solid fa-circle-info text-brand-600 text-lg"></i>';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border ${bgClass} animate-card text-sm font-medium`;
+            toast.innerHTML = `${iconHtml}<span>${escapeHTML(message)}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeJobModal();
+                closePublishModal();
+                closeTipModal();
+                closeAuthModal();
+                closeProfileModal();
+                closeAdminModal();
+                closeEditProfileModal();
+            }
+        });
+
+        // =====================================================================
+        // AUTHENTICATION SYSTEM
+        // =====================================================================
+
+        // Global user state
+        let currentUser = null;
+        let currentUserData = null;
+
+        // Initialize Firebase Auth
+        function initAuth() {
+            const { auth, onAuthStateChanged } = window.firebase;
+            onAuthStateChanged(auth, async (user) => {
+                console.log('[Auth] State changed:', user ? 'logged in' : 'logged out', user?.uid);
+                if (user) {
+                    currentUser = user;
+                    // IMMEDIATE UI update with Firebase Auth data (instant)
+                    currentUserData = {
+                        fullName: user.displayName || 'Utilizador',
+                        email: user.email,
+                        role: 'candidate' // default, will be updated from Firestore
+                    };
+                    updateUIForUser(user);
+
+                    // Then enrich with Firestore data (async, non-blocking)
+                    try {
+                        await loadUserData(user.uid);
+                        // Re-update UI with enriched data
+                        updateUIForUser(user);
+                    } catch (e) {
+                        console.error('[Auth] loadUserData error:', e);
+                    }
+                } else {
+                    currentUser = null;
+                    currentUserData = null;
+                    updateUIForGuest();
+                }
+                // Still initialize app
+                if (!window.appInitialized) {
+                    initApp();
+                    window.appInitialized = true;
+                }
+            });
+        }
+
+        async function loadUserData(uid) {
+            const { db, doc, getDoc } = window.firebase;
+            try {
+                const userDoc = await getDoc(doc(db, 'users', uid));
+                if (userDoc.exists()) {
+                    const firestoreData = userDoc.data();
+                    currentUserData = {
+                        ...currentUserData,
+                        ...firestoreData,
+                        uid: uid
+                    };
+                    console.log('[Auth] User data enriched from Firestore:', currentUserData);
+                } else {
+                    console.warn('[Auth] User document not found in Firestore');
+                }
+            } catch (e) {
+                console.error('[Auth] loadUserData error:', e);
+            }
+        }
+
+        function updateUIForUser(user) {
+            console.log('[UI] updateUIForUser called, currentUserData:', currentUserData);
+
+            // Hide auth buttons, show user menu
+            const authButtons = document.getElementById('auth-buttons');
+            const userMenu = document.getElementById('user-menu');
+            const mobileAuthButtons = document.getElementById('mobile-auth-buttons');
+            const mobileUserMenu = document.getElementById('mobile-user-menu');
+
+            console.log('[UI] Elements found:', { authButtons: !!authButtons, userMenu: !!userMenu, mobileAuthButtons: !!mobileAuthButtons, mobileUserMenu: !!mobileUserMenu });
+
+            if (authButtons) authButtons.classList.add('hidden');
+            if (userMenu) userMenu.classList.remove('hidden');
+            if (mobileAuthButtons) mobileAuthButtons.classList.add('hidden');
+            if (mobileUserMenu) mobileUserMenu.classList.remove('hidden');
+
+            // Update user info
+            const displayName = currentUserData?.fullName || user.displayName || 'Utilizador';
+            const firstLetter = displayName.charAt(0).toUpperCase();
+
+            const userNameEl = document.getElementById('user-name');
+            const userAvatarEl = document.getElementById('user-avatar');
+            const mobileUserNameEl = document.getElementById('mobile-user-name');
+            const mobileUserAvatarEl = document.getElementById('mobile-user-avatar');
+
+            if (userNameEl) userNameEl.textContent = displayName;
+            if (userAvatarEl) userAvatarEl.textContent = firstLetter;
+            if (mobileUserNameEl) mobileUserNameEl.textContent = displayName;
+            if (mobileUserAvatarEl) mobileUserAvatarEl.textContent = firstLetter;
+
+            // Show admin link if admin
+            if (currentUserData?.role === 'admin') {
+                const adminLink = document.getElementById('admin-link');
+                const mobileAdminLink = document.getElementById('mobile-admin-link');
+                if (adminLink) adminLink.classList.remove('hidden');
+                if (mobileAdminLink) mobileAdminLink.classList.remove('hidden');
+            }
+
+            // Check if should show "Publicar Vaga" - only for companies
+            const publishBtn = document.querySelector('[onclick="openPublishModal()"]');
+            if (publishBtn) {
+                if (currentUserData?.role === 'company' || currentUserData?.role === 'admin') {
+                    publishBtn.style.display = 'flex';
+                } else {
+                    publishBtn.style.display = 'none';
+                }
+            }
+        }
+
+        function updateUIForGuest() {
+            document.getElementById('auth-buttons').classList.remove('hidden');
+            document.getElementById('user-menu').classList.add('hidden');
+            document.getElementById('mobile-auth-buttons').classList.remove('hidden');
+            document.getElementById('mobile-user-menu').classList.add('hidden');
+            document.getElementById('admin-link').classList.add('hidden');
+            document.getElementById('mobile-admin-link').classList.add('hidden');
+
+            // Show publish button for guests (they'll be prompted to login)
+            const publishBtn = document.querySelector('[onclick="openPublishModal()"]');
+            if (publishBtn) publishBtn.style.display = 'flex';
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Auth Modal Functions
+        function openAuthModal(tab = 'login') {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            switchAuthTab(tab);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            document.getElementById('login-form').reset();
+            document.getElementById('register-form').reset();
+        }
+
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('tab-login');
+            const registerTab = document.getElementById('tab-register');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+
+            if (tab === 'login') {
+                loginTab.className = 'flex-1 py-2 text-center text-sm font-semibold text-brand-600 border-b-2 border-brand-600';
+                registerTab.className = 'flex-1 py-2 text-center text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-200';
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            } else {
+                registerTab.className = 'flex-1 py-2 text-center text-sm font-semibold text-brand-600 border-b-2 border-brand-600';
+                loginTab.className = 'flex-1 py-2 text-center text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent hover:border-slate-200';
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        // Handle Login
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const remember = document.getElementById('login-remember').checked;
+
+            const { auth, signInWithEmailAndPassword } = window.firebase;
+
+            try {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'A entrar...';
+
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast('Login realizado com sucesso!', 'success');
+                closeAuthModal();
+            } catch (error) {
+                showToast(getAuthErrorMessage(error.code), 'error');
+            } finally {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = false;
+                btn.textContent = 'Entrar';
+            }
+        }
+
+        // Handle Register
+        async function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const surname = document.getElementById('reg-surname').value.trim();
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            const role = document.getElementById('reg-role').value;
+
+            if (password !== confirm) {
+                showToast('As palavras-passe não coincidem', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showToast('A palavra-passe deve ter pelo menos 6 caracteres', 'error');
+                return;
+            }
+
+            const { auth, createUserWithEmailAndPassword, updateProfile } = window.firebase;
+            const { db, doc, setDoc } = window.firebase;
+
+            try {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'A criar conta...';
+
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // Update profile with name
+                const fullName = `${name} ${surname}`;
+                await updateProfile(user, { displayName: fullName });
+
+                // Save user data to Firestore
+                await setDoc(doc(window.firebase.db, 'users', user.uid), {
+                    uid: user.uid,
+                    email: user.email,
+                    fullName: fullName,
+                    firstName: name,
+                    lastName: surname,
+                    role: role,
+                    createdAt: window.firebase.serverTimestamp(),
+                    savedJobs: [],
+                    applications: []
+                });
+
+                showToast('Conta criada com sucesso! Verifique o seu e-mail.', 'success');
+                closeAuthModal();
+            } catch (error) {
+                showToast(getAuthErrorMessage(error.code), 'error');
+            } finally {
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.disabled = false;
+                btn.textContent = 'Criar Conta';
+            }
+        }
+
+        // Sign Out
+        async function signOutUser() {
+            const { auth, signOut } = window.firebase;
+            try {
+                await signOut(auth);
+                showToast('Sessão terminada com sucesso', 'success');
+            } catch (error) {
+                showToast('Erro ao sair: ' + error.message, 'error');
+            }
+            closeUserMenu();
+        }
+
+        function closeUserMenu() {
+            document.getElementById('user-dropdown').classList.add('hidden');
+        }
+
+        function getAuthErrorMessage(code) {
+            const messages = {
+                'auth/email-already-in-use': 'Este e-mail já está registado',
+                'auth/invalid-email': 'E-mail inválido',
+                'auth/weak-password': 'Palavra-passe muito fraca (mín. 6 caracteres)',
+                'auth/user-not-found': 'Utilizador não encontrado',
+                'auth/wrong-password': 'Palavra-passe incorreta',
+                'auth/too-many-requests': 'Muitas tentativas. Tente mais tarde',
+                'auth/network-request-failed': 'Erro de ligação. Verifique a internet',
+                'auth/user-disabled': 'Esta conta foi desativada'
+            };
+            return messages[code] || 'Erro: ' + code;
+        }
+
+        // =====================================================================
+        // PROFILE MODAL
+        // =====================================================================
+
+        function openProfileModal() {
+            if (!currentUser) {
+                openAuthModal('login');
+                return;
+            }
+            closeUserMenu();
+
+            const { db, doc, getDoc } = window.firebase;
+
+            document.getElementById('profile-name').textContent = currentUserData?.fullName || currentUser?.displayName || 'Utilizador';
+            document.getElementById('profile-email').textContent = currentUser?.email;
+            document.getElementById('profile-avatar-large').textContent = (currentUserData?.fullName || currentUser?.displayName || 'U').charAt(0).toUpperCase();
+            document.getElementById('profile-role-badge').textContent = getRoleLabel(currentUserData?.role);
+            document.getElementById('profile-role-badge').className = getRoleBadgeClass(currentUserData?.role);
+
+            // Load stats
+            document.getElementById('stat-applications').textContent = currentUserData?.applications?.length || 0;
+            document.getElementById('stat-saved').textContent = currentUserData?.savedJobs?.length || 0;
+
+            document.getElementById('profile-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function getRoleLabel(role) {
+            const labels = { candidate: 'Candidato', company: 'Empresa', admin: 'Administrador' };
+            return labels[role] || 'Utilizador';
+        }
+
+        function getRoleBadgeClass(role) {
+            const classes = {
+                candidate: 'bg-brand-50 text-brand-700',
+                company: 'bg-emerald-50 text-emerald-700',
+                admin: 'bg-red-50 text-red-700'
+            };
+            return 'inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-bold ' + (classes[role] || 'bg-slate-100 text-slate-700');
+        }
+
+        function openEditProfile() {
+            closeProfileModal();
+            document.getElementById('edit-name').value = currentUserData?.firstName || '';
+            document.getElementById('edit-surname').value = currentUserData?.lastName || '';
+            document.getElementById('edit-phone').value = currentUserData?.phone || '';
+            document.getElementById('edit-institution').value = currentUserData?.institution || '';
+            document.getElementById('edit-linkedin').value = currentUserData?.linkedin || '';
+            document.getElementById('edit-bio').value = currentUserData?.bio || '';
+            document.getElementById('edit-profile-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('edit-profile-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        async function saveEditProfile(event) {
+            event.preventDefault();
+            const { db, doc, updateDoc } = window.firebase;
+
+            const updates = {
+                firstName: document.getElementById('edit-name').value,
+                lastName: document.getElementById('edit-surname').value,
+                phone: document.getElementById('edit-phone').value,
+                institution: document.getElementById('edit-institution').value,
+                linkedin: document.getElementById('edit-linkedin').value,
+                bio: document.getElementById('edit-bio').value,
+                updatedAt: window.firebase.serverTimestamp()
+            };
+
+            try {
+                await updateDoc(doc(window.firebase.db, 'users', currentUser.uid), updates);
+                currentUserData = { ...currentUserData, ...updates, fullName: `${updates.firstName} ${updates.lastName}` };
+                showToast('Perfil atualizado com sucesso!', 'success');
+                closeEditProfileModal();
+                openProfileModal();
+            } catch (error) {
+                showToast('Erro ao atualizar: ' + error.message, 'error');
+            }
+        }
+
+        function changePassword() {
+            // For now, redirect to Firebase password reset
+            const { auth, sendPasswordResetEmail } = window.firebase;
+            sendPasswordResetEmail(auth, currentUser.email)
+                .then(() => showToast('E-mail de redefinição enviado!', 'success'))
+                .catch(() => showToast('Erro ao enviar e-mail', 'error'));
+        }
+
+        // =====================================================================
+        // ADMIN PANEL
+        // =====================================================================
+
+        function openAdminPanel() {
+            if (currentUserData?.role !== 'admin') {
+                showToast('Acesso negado: apenas administradores', 'error');
+                return;
+            }
+            closeUserMenu();
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            loadAdminData();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        async function loadAdminData() {
+            const { db, collection, query, where, getDocs, orderBy } = window.firebase;
+
+            // Show loading
+            document.getElementById('admin-pending-list').innerHTML = `
+                <div class="text-center py-8 text-slate-500">
+                    <i class="fa-solid fa-spinner fa-spin text-brand-600 text-2xl mb-2"></i>
+                    <p>A carregar dados...</p>
+                </div>
+            `;
+
+            try {
+                // Load all jobs
+                const jobsSnapshot = await getDocs(collection(window.firebase.db, 'jobs'));
+                const allJobs = jobsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                // Load users
+                const usersSnapshot = await getDocs(collection(window.firebase.db, 'users'));
+                const allUsers = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                // Update stats
+                document.getElementById('admin-total-jobs').textContent = allJobs.length;
+                document.getElementById('admin-pending-jobs').textContent = allJobs.filter(j => j.status === 'pending').length;
+                document.getElementById('admin-total-users').textContent = allUsers.length;
+
+                // Render pending jobs
+                const pendingJobs = allJobs.filter(j => j.status === 'pending' || !j.status);
+                if (pendingJobs.length === 0) {
+                    document.getElementById('admin-pending-list').innerHTML = `
+                        <div class="text-center py-8 text-slate-500">
+                            <i class="fa-solid fa-check-circle text-emerald-500 text-3xl mb-2"></i>
+                            <p>Nenhuma vaga pendente de aprovação</p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('admin-pending-list').innerHTML = pendingJobs.map(job => `
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900">${escapeHTML(job.title)}</h4>
+                                <p class="text-sm text-slate-600">${escapeHTML(job.company)} • ${escapeHTML(job.location)}</p>
+                                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700">Pendente</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="approveJob('${job.id}')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                                    <i class="fa-solid fa-check mr-1.5"></i> Aprovar
+                                </button>
+                                <button onclick="rejectJob('${job.id}')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition">
+                                    <i class="fa-solid fa-times mr-1.5"></i> Rejeitar
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                document.getElementById('admin-pending-list').innerHTML = `
+                    <div class="text-center py-8 text-red-500">
+                        <i class="fa-solid fa-triangle-exclamation text-2xl mb-2"></i>
+                        <p>Erro ao carregar: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function approveJob(jobId) {
+            const { db, doc, updateDoc } = window.firebase;
+            try {
+                await updateDoc(doc(window.firebase.db, 'jobs', jobId), {
+                    status: 'approved',
+                    approvedAt: window.firebase.serverTimestamp(),
+                    approvedBy: currentUser.uid
+                });
+                showToast('Vaga aprovada!', 'success');
+                loadAdminData();
+            } catch (error) {
+                showToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function rejectJob(jobId) {
+            const { db, doc, updateDoc } = window.firebase;
+            try {
+                await updateDoc(doc(window.firebase.db, 'jobs', jobId), {
+                    status: 'rejected',
+                    rejectedAt: window.firebase.serverTimestamp(),
+                    rejectedBy: currentUser.uid
+                });
+                showToast('Vaga rejeitada', 'info');
+                loadAdminData();
+            } catch (error) {
+                showToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // =====================================================================
+        // MY APPLICATIONS / SAVED JOBS
+        // =====================================================================
+
+        function openMyApplications() {
+            if (!currentUser) {
+                openAuthModal('login');
+                return;
+            }
+            closeUserMenu();
+            showToast('Funcionalidade em desenvolvimento', 'info');
+        }
+
+        function openSavedJobs() {
+            if (!currentUser) {
+                openAuthModal('login');
+                return;
+            }
+            closeUserMenu();
+            showToast('Funcionalidade em desenvolvimento', 'info');
+        }
+
+        // Initialize auth on load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.firebase?.auth) {
+                initAuth();
+            } else {
+                // Fallback if Firebase not loaded
+                initApp();
+                window.appInitialized = true;
+            }
+        });
+    </script>
+</body>
+</html>
