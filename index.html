@@ -670,7 +670,11 @@
                     </form>
                     <!-- Register Form -->
                     <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4">
-                        <div class="grid grid-cols-2 gap-3">
+                        <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">NIF / NIPC *</label>
+                                <input type="text" id="reg-nif" required placeholder="Introduza seu NIF (ex: 123456789)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none" autocomplete="off">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nome *</label>
                                 <input type="text" id="reg-name" required placeholder="João" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
@@ -698,13 +702,6 @@
                                 <option value="candidate">Sou Candidato (procurar estágio)</option>
                                 <option value="company">Sou Empresa (publicar vagas)</option>
                             </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">NIF / NIPC * (empresa ou contribuinte pessoal)
-                            </label>
-                            <input type="text" id="reg-nif" required placeholder="Introduza seu NIF/NIPC" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:outline-none">
-                            <div id="nif-status" class="mt-1 text-xs"></div>
                         </div>
 
                         <label class="flex items-start gap-2 cursor-pointer">
@@ -2231,6 +2228,7 @@
             const password = document.getElementById('reg-password').value;
             const confirm = document.getElementById('reg-confirm').value;
             const role = document.getElementById('reg-role').value;
+            const nif = document.getElementById('reg-nif').value.replace(/\D/g, '');
 
             if (password !== confirm) {
                 showToast('As palavras-passe não coincidem', 'error');
@@ -2245,6 +2243,30 @@
                 return;
             }
 
+            // Verificar NIF no portal do contribuinte (via API)
+            showToast('A verificar NIF...', 'info');
+            let contribData = null;
+            let finalName = name, finalSurname = surname;
+
+            try {
+                const nifResp = await fetch(`https://portaldicontribuinte.minfin.gov.ao/consultar-nif-do-contribuinte/${nif}`);
+                if (nifResp.ok) {
+                    contribData = await nifResp.json().catch(() => null);
+                }
+            } catch (e) { /* ignore */ }
+
+            if (contribData) {
+                // Preencher automaticamente se não estiver preenchido
+                if (!name || name.trim() === '') {
+                    const names = contribData.nome || contribData.nomeRazao || '';
+                    const parts = names.split(' ');
+                    finalName = parts[0] || '';
+                    finalSurname = parts.slice(1).join(' ') || name;
+                }
+            } else {
+                showToast('NIF não encontrado. Preencha nome e apelido manualmente.', 'warning');
+            }
+
             const { auth, createUserWithEmailAndPassword, updateProfile } = window.firebase;
             const { db, doc, setDoc } = window.firebase;
 
@@ -2256,23 +2278,31 @@
                 const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                 const user = userCredential.user;
 
-                // Update profile with name
-                const fullName = `${name} ${surname}`;
+                // Update profile with name (use final values from NIF verification)
+                const fullName = `${finalName} ${finalSurname}`;
                 await updateProfile(user, { displayName: fullName });
 
                 // Save user data to Firestore
-                await setDoc(doc(window.firebase.db, 'users', user.uid), {
+                const userData = {
                     uid: user.uid,
                     email: user.email,
                     fullName: fullName,
-                    firstName: name,
-                    lastName: surname,
+                    firstName: finalName,
+                    lastName: finalSurname,
                     nif: nif,
                     role: role,
                     createdAt: window.firebase.serverTimestamp(),
                     savedJobs: [],
                     applications: []
-                });
+                };
+
+                // Adicionar dados do contribuinte se disponíveis
+                if (contribData) {
+                    userData.companyName = contribData.razaoSocial || contribData.empresa || '';
+                    userData.nipcVerifiedAt = window.firebase.serverTimestamp();
+                }
+
+                await setDoc(doc(window.firebase.db, 'users', user.uid), userData);
 
                 showToast('Conta criada com sucesso! Verifique o seu e-mail.', 'success');
                 closeAuthModal();
